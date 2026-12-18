@@ -3,6 +3,10 @@ import {makeAlbum} from './album.js?v=20261218-a2';
 import {sound} from './sound.js?v=20261218-a2';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),button=$('scatter'),hands=$('hands');
+// Only reveal a fully decoded landscape, including on slow cellular connections.
+const backdrop=new Image();
+backdrop.src='./art/snowfield.webp';
+backdrop.decode().then(()=>document.querySelector('.landscape').classList.add('ready')).catch(()=>{});
 let hide;
 function toast(text,duration=2800){
   clearTimeout(hide);$('toast').textContent=text;$('toast').hidden=false;
