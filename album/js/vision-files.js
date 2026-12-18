@@ -1,0 +1,1 @@
+export const files=[{"path":"vision_wasm_internal.wasm","packed":"vision_wasm_internal.wasm.e61f7886fa.bin","bytes":3273964,"raw":11153617},{"path":"hand_landmarker.task","packed":"hand_landmarker.task.08e30a1574.bin","bytes":5813795,"raw":7819105}];

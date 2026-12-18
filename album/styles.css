@@ -1,5 +1,5 @@
 @font-face{font-family:Script;src:url(./fonts/great-vibes.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Letter;src:url(./fonts/letter.woff2?v=20261219-a4) format("woff2");font-display:swap}
+@font-face{font-family:Letter;src:url(./fonts/letter.woff2?v=20261219-lantern1) format("woff2");font-display:swap}
 :root{color-scheme:dark;--gold:#f7d797;--cream:#fff2d9;--blue:#08162e;--top:env(safe-area-inset-top,0px);--btm:env(safe-area-inset-bottom,0px);--side:clamp(26px,3.5vw,76px);font:16px Letter,KaiTi,"Songti SC",serif;color:var(--cream);background:var(--blue)}
 *{box-sizing:border-box}
 html,body,#album{width:100%;height:100%;margin:0;overflow:hidden}
@@ -11,9 +11,10 @@ button:disabled{opacity:.45;cursor:wait}
 p,h1{margin:0;font-weight:400}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 .landscape,#stage,canvas,#frames{position:absolute;inset:0;width:100%;height:100%}
-.landscape{background:radial-gradient(ellipse 44% 9% at 50% 86%,#a88057aa,transparent),linear-gradient(180deg,#030c22,#0c2859 68%,#0a1834 82%,#435480 86%,#0b152d)}
-.landscape:before{position:absolute;inset:0;content:"";opacity:0;transition:opacity .62s;background:linear-gradient(180deg,#02081c5f,transparent 40%,#1a214708 77%,#08152d8a 94%,#070f23d9),radial-gradient(ellipse at center,#3f56901c 22%,#01071c88 102%),url(./art/snowfield.webp) center / 100% 100% no-repeat}
-.landscape.ready:before{opacity:1}
+.landscape{background:linear-gradient(180deg,#030d17,#0a1f2a 68%,#233341 81%,#111d28)}
+.landscape img{display:block;width:100%;height:100%;opacity:0;transition:opacity .6s;object-fit:fill}
+.landscape.ready img{opacity:1}
+.landscape:after{position:absolute;inset:0;content:"";background:linear-gradient(180deg,#020a16b8,transparent 31%,#07111d0a 78%,#081323ab 95%,#050e1aeb),radial-gradient(ellipse at 50% 59%,#16323816 21%,#030f194a 105%)}
 #stage{touch-action:none;cursor:grab;isolation:isolate;overflow:hidden}
 #stage:active{cursor:grabbing}
 #stage:focus-visible{outline:1px solid #ffe2a66b;outline-offset:-13px}
@@ -75,7 +76,7 @@ h1{font:400 clamp(42px,4.4vw,88px)/1.12 Script,"Brush Script MT",cursive;backgro
 dialog{color:var(--cream);background:transparent;border:none;padding:0;overflow:visible}
 dialog::backdrop{background:#020819a1;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 #viewer{--space:min(76dvh,calc(100dvh - 132px - var(--top) - var(--btm)));width:min(86vw,calc(var(--space)*var(--ratio)),780px)}
-.photo-box{position:relative}
+.photo-box{position:relative;transition:transform .12s ease-out}
 .large-frame{padding:clamp(4px,1.1vw,10px);box-shadow:0 0 0 1px #976428,0 0 44px #ffa33a44,0 20px 60px #03071799}
 #large{display:block;width:100%;height:auto;aspect-ratio:var(--ratio);object-fit:contain;background:#0b1222;pointer-events:none;user-select:none}
 #viewer .close{top:-43px;right:-12px}
@@ -83,7 +84,6 @@ dialog::backdrop{background:#020819a1;backdrop-filter:blur(7px);-webkit-backdrop
 .photo-step button{font:32px/1 Georgia;width:44px;height:44px}
 #album .theme-switch{top:auto;left:max(var(--side),env(safe-area-inset-left));transform:none;bottom:calc(var(--btm) + 4.2vh);background:#0e1a3377}
 @media(max-aspect-ratio:1/1){
-  .landscape:before{background-size:100% 100%,100% 100%,auto 100%}
   .greeting{top:calc(var(--top) + 25px);left:5vw}
   h1{font-size:clamp(29px,8vw,55px)}
   .greeting p{font-size:clamp(11px,2.6vw,15px);margin-top:1px;gap:6px;letter-spacing:.13em}
@@ -130,3 +130,50 @@ dialog::backdrop{background:#020819a1;backdrop-filter:blur(7px);-webkit-backdrop
   .tools{gap:4px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* The photograph hangs from a brass pin, with a folded garnet ribbon. */
+.memory:before{width:1px;height:calc(var(--frame)*.54);background:linear-gradient(transparent,#f4c368 46%,#fff5cd);box-shadow:0 1px 5px #ffbd4d70}
+.memory:after{width:clamp(11px,calc(var(--frame)*.27),25px);height:clamp(8px,calc(var(--frame)*.19),18px);left:50%;bottom:calc(50% + var(--frame)/2 - 3px);transform:translateX(-50%);border-radius:0;box-shadow:none;background:radial-gradient(circle,#fff6c1 3%,#cb8e30 18%,transparent 23%),linear-gradient(145deg,#8a1028,#ef5353 24%,#930e26 46%,#eb4141 70%,#610d21);clip-path:polygon(0 13%,12% 1%,50% 32%,86% 0,100% 10%,97% 77%,73% 71%,83% 98%,50% 71%,18% 100%,30% 71%,3% 77%)}
+.memory img{outline:1px solid #8e511f;outline-offset:-3px;border-radius:2px;box-shadow:0 4px 11px #020512a8,0 0 0 1px #74371377,0 0 8px #f8bf5288,0 0 23px #ffa03238}
+#cursor{top:0;left:0;will-change:transform;transition:width .14s,height .14s,background .14s}
+#cursor[data-pose=pinch]{background:#ffde9a80}
+#camera span{font-variant-numeric:tabular-nums}
+
+.large-frame{position:relative}
+#viewer:not([data-image=ready]) #large{opacity:0}
+#viewer:not([data-image=ready]) .large-frame:before{content:"";position:absolute;inset:3px;background:#102127}
+#photo-loading{position:absolute;inset:3px;width:calc(100% - 6px);color:#fde6bf;line-height:2;font-size:16px}
+#viewer[data-image=ready] #photo-loading{display:none}
+#photo-loading:disabled{opacity:1;pointer-events:none}
+#photo-loading:disabled:before{content:"✧";display:block;font:34px Georgia;color:#ffdea0;animation:glimmer .65s ease-in-out infinite alternate}
+
+/* The small wax-sealed envelope occupies the gap between the top two stars. */
+@font-face{font-family:Ink;src:url(./fonts/ink.woff2?v=20261219-lantern1) format("woff2");font-display:swap}
+#envelope{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:5;min-height:44px;animation:deliver .55s cubic-bezier(.15,.83,.4,1.35) both}
+#envelope svg{width:100%;height:auto;filter:drop-shadow(0 2px 6px #160e0e) drop-shadow(0 0 11px #ffbd4f99);animation:sway 3.8s ease-in-out infinite alternate}
+#envelope:is(:hover,:focus-visible) svg{scale:1.13}
+@keyframes deliver{from{opacity:0;transform:translate(-50%,10%) scale(.35)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes sway{from{transform:translateY(-3px) rotate(-8deg)}to{transform:translateY(4px) rotate(4deg)}}
+#letter{width:min(87vw,445px,75dvh);max-height:92dvh;outline:none}
+#letter::backdrop{background:#030e18b8;backdrop-filter:blur(6px)}
+.paper{position:relative;display:flex;flex-direction:column;justify-content:center;aspect-ratio:.86;background-color:#f8ecd0;color:#422a20;border:1px solid #efa65550;box-shadow:0 30px 90px #0009,0 1px 5px #21211370,inset 0 0 45px #a3672330;isolation:isolate;
+ background-image:radial-gradient(ellipse at 16% 12%,#fffcedaf,transparent 58%),linear-gradient(179.4deg,transparent 48%,#80501a0e 49.8%,#fff7e2aa 50.2%,transparent 53%),url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.81' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23895c2c' opacity='.18' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.paper:before{content:"";position:absolute;inset:3.5% 4%;border:1px solid #a477364d;outline:1px solid #b68b4d38;outline-offset:3px;pointer-events:none}
+#letter[open] .paper{animation:unfold .54s cubic-bezier(.2,.8,.2,1) both}
+@keyframes unfold{from{opacity:0;transform:translateY(9%) rotate(-5deg) scale(.8)}to{opacity:1;transform:translateY(0) rotate(-1.3deg) scale(1)}}
+.paper .sprig{position:absolute;left:6.5%;top:4.7%;width:28%;height:auto;transform:rotate(8deg)}
+.paper .close{top:3%;right:3.5%;color:#775539;font-size:26px;width:44px;height:44px;z-index:1}
+.paper .close:focus-visible{outline-color:#975b3c}
+.writing,.signed{font:400 min(6.23vw,31px,5.25dvh)/1.78 Ink,Letter,KaiTi,serif;letter-spacing:.035em;text-align:left}
+.writing{width:fit-content;margin:6% auto 0}
+.writing span{display:block;white-space:nowrap}
+.signed{font-family:Letter,KaiTi,serif;margin:4% 14% 0 auto;color:#833e2e;transform:rotate(-4deg);line-height:1.25}
+.paper-star{position:absolute;color:#a37736;bottom:2.6%;left:50%;transform:translate(-50%,50%);font:20px/1 Georgia;letter-spacing:0;background:#f4e3c3;padding-inline:8px}
+@media(max-height:500px) and (orientation:landscape){
+  #letter{width:min(80vw,121dvh)}
+  .paper{aspect-ratio:1.48}
+  .paper .sprig{width:20%;top:6%}
+  .writing,.signed{font-size:5.7dvh;line-height:1.45}
+  .signed{margin-top:0}
+  .writing{margin:2% auto 0}
+}

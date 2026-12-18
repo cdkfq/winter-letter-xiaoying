@@ -1,6 +1,6 @@
 // Share the verified download, resume and playback code with the winter show.
 // The URL is resolved against the album page, so the two songs cache separately.
-import {WinterAudio} from '../../fireworks/js/audio.js?v=20261121-winter5';
+import {WinterAudio} from './player.js?v=20261219-lantern1';
 
 const track={
   title:'April Encounter',artist:'很美味',durationSeconds:208.764,
@@ -18,7 +18,7 @@ export function sound(button,toast) {
     const failed=['error','offline'].includes(song.status);
     const active=song.wantsMusic&&!failed;
     const pending=active&&!song.source;
-    const progress=Math.floor(song.loader.receivedBytes/song.loader.totalBytes*100);
+    const progress=Math.floor(song.receivedBytes/song.loader.totalBytes*100);
     button.setAttribute('aria-pressed',String(active));
     button.setAttribute('aria-busy',String(pending));
     button.dataset.state=song.status;
@@ -27,11 +27,11 @@ export function sound(button,toast) {
   }
   song.addEventListener('statechange',paint);
   song.addEventListener('progress',paint);
-  setTimeout(()=>{if(!document.hidden)song.preload().catch(()=>{});},700);
+  const preload=()=>{if(!song.wantsMusic)song.preload().catch(()=>{});};
   button.onclick=()=>{
     if(!window.AudioContext&&!window.webkitAudioContext){toast('当前浏览器暂时无法播放音乐');return;}
     song.toggle();paint();
-    if(song.wantsMusic&&!song.downloadData)toast('正在准备音乐…',1800);
+    setTimeout(()=>{if(song.wantsMusic&&!song.source&&song.status==='loading')toast('正在准备音乐…',1500);},900);
   };
   song.addEventListener('statechange',()=>{
     if(song.wantsMusic&&song.status==='offline')toast('网络恢复后会继续播放');
@@ -61,9 +61,10 @@ export function sound(button,toast) {
       osc.connect(v);v.connect(ctx.destination);osc.start(at);osc.stop(at+decay+.04);
     }
   }
-  return async i=>{
+  const chime=async i=>{
     try{await song.unlock();}catch{return;}
     const ctx=song.context;
     [0,7,12].forEach((n,j)=>bell(ctx,69+[0,2,3,5,7][i%5]+n,ctx.currentTime+j*.1,.027/(1+j*.6),1.55));
   };
+  return {chime,preload};
 }

@@ -1,4 +1,4 @@
-import {photos} from './previews.js?v=20261219-a4';
+import {photos} from './previews.js?v=20261219-lantern1';
 const $=id=>document.getElementById(id);
 const labels=['花环与春风','窗边的浅紫色','树下的侧影','黑色画家帽','林间小路','灯下的剪刀手','伸手摘一片秋天','车窗边的光','夜色里的小路'];
 
@@ -14,22 +14,57 @@ export function makeAlbum(chime) {
     b.onclick=e=>{if(e.detail===0)show(i);};
     return b;
   });
-  function setPhoto(i){
+  // The HTML preloader starts the same URLs as soon as the head is parsed.
+  // Never stretch the little tree ornaments into a full-screen portrait.
+  const originals=new Map();
+  const url=i=>'./art/winter-'+(i+1)+'.jpg?v=20261219-lantern1';
+  function request(i){
+    i=(i+photos.length)%photos.length;
+    if(originals.has(i))return originals.get(i);
+    const img=new Image();
+    img.decoding='async';img.fetchPriority='high';
+    const loaded=new Promise((resolve,reject)=>{
+      img.onload=()=>resolve(img);
+      img.onerror=()=>{originals.delete(i);reject(Error('Photo unavailable'));};
+    });
+    img.src=url(i);
+    originals.set(i,loaded);
+    return loaded;
+  }
+  const ready=Promise.allSettled(photos.map((_,i)=>request(i)));
+  function prime(i){request(i).catch(()=>{});}
+  // Decode full-size images only when requested. A tap can retry an interrupted file.
+  async function setPhoto(i){
     active=(i+photos.length)%photos.length;
-    const photo=photos[active];
+    const photo=photos[active],n=active;
+    const current=pending={};
     viewer.style.setProperty('--ratio',photo.width/photo.height);
-    large.src=photo.preview;large.alt=labels[active];
-    $('photo-number').textContent='0'+(active+1)+' / 09';
-    // Keep an uncropped preview until the selected full-size image is decoded.
-    // Offscreen Image requests otherwise queue behind the music on slow links.
-    pending?.removeAttribute('src');
-    const full=pending=new Image();
-    full.fetchPriority='high';
-    full.src='./art/winter-'+(active+1)+'.webp?v=20261219-a4';
-    full.decode().then(()=>{
-      if(pending===full&&viewer.open)large.src=full.src;
-    }).catch(()=>{ /* The embedded preview also works offline. */ })
-      .finally(()=>{if(pending===full)pending=null;});
+    $('photo-number').textContent='0'+(n+1)+' / 09';
+    viewer.dataset.image='loading';large.alt=labels[n];
+    const hint=$('photo-loading');
+    hint.textContent='';hint.disabled=true;
+    const wait=setTimeout(()=>{if(pending===current)hint.textContent='正在取出照片…';},360);
+    try{
+      const image=await request(n);
+      try{await image.decode();}catch{if(!image.naturalWidth)throw Error('Image failed');}
+      if(pending!==current||!viewer.open)return;
+      large.src=image.src;
+      await large.decode().catch(()=>{});
+      if(pending!==current||!viewer.open)return;
+      if(!large.naturalWidth)throw Error('Image failed');
+      viewer.dataset.image='ready';
+    }catch{
+      if(pending!==current)return;
+      originals.delete(n);viewer.dataset.image='error';
+      hint.disabled=false;hint.textContent='轻点重新加载照片';
+    }finally{clearTimeout(wait);}
+  }
+  $('photo-loading').onclick=()=>setPhoto(active);
+  function follow(x,y){
+    if(!gesture||closing||!viewer.open||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const dx=Math.min(32,innerWidth*.045)*(x*2-1);
+    const dy=Math.min(22,innerHeight*.03)*(y*2-1);
+    box.style.transform='translate3d('+dx+'px,'+dy+'px,0) rotate('+(dx*.11)+'deg)';
   }
   function fly(back){
     if(!box.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
@@ -47,7 +82,7 @@ export function makeAlbum(chime) {
   }
   async function close(onlyHand=false){
     if(!viewer.open||closing||(onlyHand&&!gesture))return;
-    pending?.removeAttribute('src');pending=null;
+    pending=null;box.style.transform='';
     closing=true;await fly(true);viewer.close();closing=false;gesture=false;
   }
   viewer.oncancel=e=>{e.preventDefault();close();};
@@ -56,7 +91,7 @@ export function makeAlbum(chime) {
   viewer.addEventListener('click',e=>{
     if(e.detail&&!pressedInside){e.stopImmediatePropagation();return;}
     pressedInside=false;
-    if(e.target===viewer || e.target.closest('.large-frame'))close();
+    if(e.target===viewer || (e.target.closest('.large-frame')&&!e.target.closest('#photo-loading')))close();
   },true);
   viewer.onclose=()=>{pressedInside=false;};
   viewer.querySelector('.close').onclick=()=>close();
@@ -72,5 +107,5 @@ export function makeAlbum(chime) {
     const d=e.changedTouches[0].clientX-startX;
     if(Math.abs(d)>48){e.preventDefault();setPhoto(active+(d<0?1:-1));}
   },{passive:false});
-  return {frames,show,close,get viewing(){return viewer.open;}};
+  return {frames,show,close,follow,prime,ready,get viewing(){return viewer.open;}};
 }

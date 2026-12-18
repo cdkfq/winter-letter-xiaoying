@@ -4,20 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#07132a">
-  <title>给孝颖的星光相册 · Merry Christmas</title>
+  <title>这是无数个美好的你 · Merry Christmas</title>
   <meta name="description" content="把冬天挂上圣诞树。张开手，让它变成一片星河，再捏起一张喜欢的照片。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='53' font-size='58' fill='%23ffd87e'%3E✦%3C/text%3E%3C/svg%3E">
-  <link rel="preload" as="image" href="./art/snowfield.webp">
+  <link rel="preload" as="image" href="./art/courtyard-tall.webp" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="./art/courtyard-wide.webp" media="(aspect-ratio > 1/1)">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/great-vibes.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/letter.woff2?v=20261219-a4">
-  <link rel="modulepreload" href="./js/app.js?v=20261219-a5">
-  <link rel="modulepreload" href="./js/album.js?v=20261219-a5">
-  <link rel="modulepreload" href="./js/universe.js?v=20261219-a4">
-  <link rel="modulepreload" href="./js/sprites.js?v=20261219-a4">
-  <link rel="modulepreload" href="../fireworks/js/audio.js?v=20261121-winter5">
-  <link rel="modulepreload" href="./js/sound.js?v=20261219-a4">
-  <link rel="modulepreload" href="./js/previews.js?v=20261219-a4">
-  <link rel="stylesheet" href="./styles.css?v=20261219-a4">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/letter.woff2?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/app.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/album.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/universe.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/sprites.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/player.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/sound.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/previews.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="../fireworks/js/music-loader.js?v=20261121-winter5">
+  <link rel="modulepreload" href="./js/hands.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/vision.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/vision-files.js?v=20261219-lantern1">
+  <link rel="stylesheet" href="./styles.css?v=20261219-lantern1">
+  <link rel="preload" as="image" href="./art/winter-1.jpg?v=20261219-lantern1" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/winter-5.jpg?v=20261219-lantern1" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/winter-2.jpg?v=20261219-lantern1" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/winter-8.jpg?v=20261219-lantern1" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/winter-4.jpg?v=20261219-lantern1" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/winter-3.jpg?v=20261219-lantern1" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/winter-7.jpg?v=20261219-lantern1" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/winter-6.jpg?v=20261219-lantern1" fetchpriority="high">
+  <link rel="preload" as="image" href="./art/winter-9.jpg?v=20261219-lantern1" fetchpriority="high">
 </head>
 <body>
   <main id="album" aria-label="星光相册">
@@ -28,8 +42,11 @@
 @media(max-height:550px) and (min-width:701px){.theme-switch{top:14px;font-size:9px}.theme-switch a{padding:7px 12px;min-height:28px}}
 @media(max-width:780px) and (orientation:landscape){.theme-switch a{padding:6px 8px;gap:4px}.theme-switch{font-size:10px}}
 @media(max-width:360px){.theme-switch a{padding:8px 10px;gap:5px}}
-</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261219-a5" aria-current="page">星光相册</a></nav>
-    <div class="landscape" aria-hidden="true"></div>
+</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261219-lantern1" aria-current="page">星光相册</a></nav>
+    <picture class="landscape" aria-hidden="true">
+      <source media="(max-aspect-ratio: 1/1)" srcset="./art/courtyard-tall.webp">
+      <img src="./art/courtyard-wide.webp" alt="" decoding="async">
+    </picture>
     <div id="stage" role="group" tabindex="0" aria-label="拖动旋转，轻点照片查看，双击空白处展开或收起星河">
       <div id="ground" aria-hidden="true"><div></div></div>
       <div id="stem" aria-hidden="true"></div>
@@ -44,9 +61,49 @@
       </div>
       <div id="frames"></div>
     </div>
+    <button id="envelope" hidden type="button" aria-haspopup="dialog" aria-label="打开给小羊的信">
+      <svg viewBox="0 0 96 76" aria-hidden="true">
+        <defs>
+          <linearGradient id="fold" x2=".28" y2="1"><stop stop-color="#fff5d5"/><stop offset="1" stop-color="#daa868"/></linearGradient>
+          <linearGradient id="face" x1=".7" x2=".1" y2=".95"><stop stop-color="#fff6d8"/><stop offset="1" stop-color="#e7bb80"/></linearGradient>
+          <radialGradient id="wax" cx=".28" cy=".2" r=".83"><stop stop-color="#f26f52"/><stop offset=".6" stop-color="#bb2830"/><stop offset="1" stop-color="#740e1d"/></radialGradient>
+        </defs>
+        <g stroke="#c39053" stroke-width="1">
+          <rect x="7" y="12" width="82" height="54" rx="4" fill="url(#fold)" stroke="#fff1bc"/>
+          <path d="M8 64 41 36Q48 31 55 36L88 64Q88 67 83 67H12Q8 67 8 64Z" fill="url(#face)"/>
+          <path d="M8 14Q8 12 12 12H84Q88 12 88 14L53 42Q48 46 43 42Z" fill="url(#face)"/>
+          <path d="M13 14 46 40Q48 42 50 40L83 14" stroke="#fff4d5"/>
+          <circle cx="48" cy="41" r="10.6" fill="#6a301f66" stroke="none"/>
+          <path d="M39 36Q40 30 48 30T58 37Q61 45 53 49T39 46Q36 43 39 36Z" fill="url(#wax)" stroke="#fb9461"/>
+          <circle cx="48" cy="40" r="7.5" stroke="#f8a365" stroke-width=".8"/>
+          <path d="M48 34V46M43 37 53 43M43 43 53 37" stroke="#ffdf91" stroke-width="1.25"/>
+        </g>
+        <path d="M79 0 81 6 87 8 81 10 79 16 77 10 71 8 77 6ZM6 50 7 54 11 55 7 56 6 60 5 56 1 55 5 54Z" stroke="none" fill="#fff6c4"/>
+      </svg>
+    </button>
+    <dialog id="letter" aria-label="给小羊的信">
+      <article class="paper">
+        <button type="button" class="close" aria-label="收起信纸">×</button>
+        <svg class="sprig" viewBox="0 0 120 73" aria-hidden="true">
+          <defs><g id="needles">
+            <path d="M1 0Q24 -2 65 0" stroke="#9c7d43" stroke-width="1.4"/>
+            <path d="M4 0 23 -11M10 0 30 -9M17 0 39 -10M22 0 46 -7M32 0 52 -7M40 0 59 -5M49 0 65 -4M5 0 26 10M13 0 34 11M20 0 42 9M24 0 47 7M32 0 53 8M38 0 59 6M45 0 65 4" stroke="#47654a" stroke-width="2.1"/>
+            <path d="M6 0 30 -5M14 0 42 -5M25 0 47 -3M31 0 55 -4M42 0 67 -1M7 0 31 6M19 0 43 4M26 0 53 4M36 0 65 3" stroke="#829064" stroke-width="1.35"/>
+          </g></defs>
+          <use href="#needles" transform="translate(9 51) rotate(-35) scale(1.13)"/>
+          <use href="#needles" transform="translate(31 40) rotate(-12) scale(1.21)"/>
+          <use href="#needles" transform="translate(17 45) rotate(13) scale(.92)"/>
+          <g stroke="none" fill="#9c3031"><circle cx="33" cy="40" r="5"/><circle cx="26" cy="46" r="4.7"/><circle cx="36" cy="48" r="4.5"/></g>
+          <path d="M31 38h1M24 44h1M34 46h1" stroke="#ffcc87"/>
+        </svg>
+        <p class="writing"><span>希望小羊会有无数个</span><span>幸福的瞬间，</span><span>如果可以的话，</span><span>我希望我可以在你身边</span></p>
+        <p class="signed">-小啰</p>
+        <span class="paper-star" aria-hidden="true">✦</span>
+      </article>
+    </dialog>
     <header class="greeting">
       <h1 lang="en">Merry Christmas</h1>
-      <p><i></i>给孝颖的星光相册<i></i></p>
+      <p><i></i>这是无数个美好的你<i></i></p>
     </header>
     <div id="countdown" role="timer" aria-label="圣诞节倒计时">
       <div class="count-label"><span>✦</span> CHRISTMAS COUNTDOWN <span>✦</span></div>
@@ -73,13 +130,13 @@
     <p id="toast" role="status" hidden></p>
     <dialog id="viewer" aria-label="查看照片">
       <div class="photo-box">
-        <div class="large-frame"><img id="large" alt=""></div>
+        <div class="large-frame"><img id="large" alt="" decoding="async"><button type="button" disabled id="photo-loading"></button></div>
         <button class="close" aria-label="收起照片">×</button>
         <div class="photo-step"><button id="prev" aria-label="上一张">‹</button><span id="photo-number"></span><button id="next" aria-label="下一张">›</button></div>
       </div>
     </dialog>
     <noscript>启用 JavaScript 后即可转动圣诞树、查看相册。</noscript>
   </main>
-  <script type="module" src="./js/app.js?v=20261219-a5"></script>
+  <script type="module" src="./js/app.js?v=20261219-lantern1"></script>
 </body>
 </html>

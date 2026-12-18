@@ -1,19 +1,19 @@
-import {makeRenderer} from './sprites.js?v=20261219-a4';
+import {makeRenderer} from './sprites.js?v=20261219-lantern1';
 
 export const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const mix=(a,b,p)=>a+(b-a)*p;
 const smooth=p=>p*p*(3-2*p);
 const tau=Math.PI*2;
 const anchors=[
-  [-.245,.16,.22], [.308,.225,-.12], [-.482,.32,-.15],
-  [.465,.405,.22], [-.248,.516,.31], [.301,.62,.27],
-  [-.47,.71,.04], [.5,.828,-.16], [-.075,.79,.35]
+  [-.245,.16,.22], [.308,.225,-.12], [-.368,.32,-.15],
+  [.38,.405,.22], [-.248,.516,.31], [.301,.62,.27],
+  [-.42,.71,.04], [.43,.828,-.16], [-.075,.79,.35]
 ];
 // A different projected arrangement in the nebula keeps all nine photos selectable.
 const cloud=[[-.57,-.73],[.47,-.76],[-.89,-.1],[.83,-.16],[-.23,-.14],[.27,.24],[-.67,.61],[.69,.73],[-.08,.80]];
 
 export function createUniverse(frames) {
-  const canvas=document.querySelector('#tree');
+  const canvas=document.querySelector('#tree'),envelope=document.querySelector('#envelope');
   const crown=document.querySelector('#crown'),ground=document.querySelector('#ground'),stem=document.querySelector('#stem');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let renderer=makeRenderer(canvas,19000);
@@ -27,54 +27,75 @@ export function createUniverse(frames) {
       u:Math.cos(a)*radius*1.25,v:Math.sin(a)*radius*.95+(rand()-.5)*.4,
       depth:rand()*2-1,spin:rand()-.5,delay:rand()*.2});
   }
-  // Tiers of drooping, tapering boughs with individual needles of light.
-  for(let row=0;row<13;row++){
-    const base=.065+.843*(row/12)**1.13;
-    const branches=9+row*2, length=.024+.308*base;
-    for(let j=0;j<branches;j++){
-      const a=tau*(j/branches+(row*.618)%1)+(rand()-.5)*.14;
-      const reach=length*(.86+rand()*.22);
-      for(let n=0;n<(19+row*1.9)*budget;n++){
-        const t=Math.sqrt(rand()),d=rand()-.5;
-        const y=base-(1-t)*(.038+base*.086)+d*(.023+base*.03)+Math.sin(t*4)*.009;
-        const r=reach*t;
-        const k=rand(),kind=k<.39?0:k<.65?1:k<.80?2:k<.94?13:14;
-        push(a+(.48-.24*t)*(rand()-.5),y,r,kind,.0038+rand()**2*.0135,.49+rand()*.5);
+  // One continuous tapered trunk, with tiers hanging out over their own shadows.
+  const sprays=[];
+  for(let row=0;row<11;row++){
+    const y=.059+.827*(row/10)**1.11;
+    const count=10+row*2;
+    const radius=.022+y*.318;
+    for(let i=0;i<count;i++){
+      const angle=tau*(i/count+row*.38197)+(rand()-.5)*.11;
+      const reach=radius*(.88+rand()*.16);
+      const dip=(rand()-.5)*.035;
+      for(let j=0;j<5;j++){
+        const f=.17+j*.19;
+        const a=angle+(rand()-.5)*.19;
+        const h=y+dip-(1-f)*(.043+y*.085)+.006*Math.sin(f*4);
+        const size=(.061+y*.115)*(.82+rand()*.29)*(1.08-f*.20);
+        sprays.push({x:Math.cos(a)*reach*f,z:Math.sin(a)*reach*f,y:h,
+          size,phase:rand(),shade:j<2?0:j===4&&rand()<.52?2:1,dir:Math.cos(a),normal:Math.sin(a)});
+      }
+      for(let n=0;n<(12+row*1.65)*budget;n++){
+        const f=Math.sqrt(rand()),r=reach*f;
+        const h=y+dip-(1-f)*(.038+y*.095)+(rand()-.5)*(.022+y*.048);
+        const kind=rand();
+        push(angle+(rand()-.5)*.39,h,r,kind<.46?0:kind<.69?1:kind<.89?2:13,
+          .004+rand()**3*.010,.56+rand()*.43);
       }
     }
   }
-  // Clear glass filaments of warm white lights, threaded around the solid volume.
-  for(let i=0;i<1550*budget;i++){
-    const t=i/(1550*budget),a=t*tau*5.4+.9;
-    const y=.014+t*.903;
-    push(a,y+.0025*(rand()-.5),.02+y*.336,i%9===0?3:i%3===0?0:2,i%9===0?.023:.009,.96,1);
+  // Alternate a fine gold wire, larger pearls and a few bright crystal drops.
+  const pearls=Math.floor(1430*budget);
+  for(let i=0;i<pearls;i++){
+    const t=i/pearls,a=t*tau*5.25+1.82,y=.027+t*.859;
+    const r=.023+y*.354;
+    const h=y+.018*Math.sin(a+.75)*(.32+y);
+    push(a,h,r,i%11===0?2:0,i%11===0?.020:.0092,i%11===0?1:.95,1);
+    if(i%33===0)push(a,h,r,3,.04+rand()*.02,1,1);
+    if(i%51===0)push(a,h+.011,r,4,.095,.85,1);
   }
-  for(let i=0;i<300*budget;i++){
-    const t=Math.sqrt(rand())*.89+.02;
-    push(rand()*tau,t,(.025+t*.28)*Math.sqrt(rand()),4,.055+rand()*.145,.24+rand()*.43);
+  for(let i=0;i<165*budget;i++){
+    const t=Math.sqrt(rand())*.86+.036;
+    push(rand()*tau,t,(.025+t*.29)*Math.sqrt(rand()),4,.05+rand()*.138,.23+rand()*.39);
   }
-  for(let i=0;i<240*budget;i++){
-    const t=Math.sqrt(rand())*.92;
-    push(rand()*tau,t,.024+t*(.18+.15*rand()),3,.014+rand()*.045,.97);
+  for(let i=0;i<160*budget;i++){
+    const t=Math.sqrt(rand())*.893;
+    push(rand()*tau,t,.021+t*(.24+.093*rand()),3,.012+rand()*.042,.92);
   }
-  for(let i=0;i<620*budget;i++){
-    const t=Math.sqrt(rand())*.925;
-    push(rand()*tau,t,(t*.32+.02)*(1+rand()**2*.36),i%2?0:2,.003+rand()*.012,.45+rand()*.4);
+  for(let i=0;i<660*budget;i++){
+    const t=Math.sqrt(rand())*.89;
+    push(rand()*tau,t,(t*.315+.023)*(1+rand()**2*.42),i%2?0:2,.003+rand()*.011,.35+rand()*.5);
   }
-  for(let i=0;i<175;i++){
-    const y=Math.sqrt(rand())*.89+.04;
-    const kind=[5,5,5,6,6,6,7,8,9][Math.floor(rand()*9)];
-    push(i*2.39996,y,(.026+.296*y)*(.88+rand()*.24),kind,(.016+rand()*.029)*(.61+y*.61),1);
+  // Stagger the ornaments to keep the silhouette light and the faces uncluttered.
+  for(let row=0;row<9;row++){
+    const y=.119+row*.091;
+    const count=4+row*2;
+    for(let j=0;j<count;j++){
+      const a=tau*(j/count+row*.38197)+(rand()-.5)*.10;
+      const h=y+(rand()-.5)*.033;
+      const kind=[5,6,6,45,5,43,6,44,5,45,6,43,7][(j+row*5)%13];
+      push(a,h,(.022+h*.315)*(.92+rand()*.12),kind,(kind===44?.047:kind===43?.037:.021+rand()*.022)*(.68+y*.55),1);
+    }
   }
-  for(let i=0;i<36;i++) push(rand()*tau,.874+rand()*.10,.15+rand()*.21,[5,6,6,8,9][i%5],.017+rand()*.026,1);
   for(let i=0;i<460;i++){
     snow.push([rand(),rand(),rand(),rand(),rand()*tau]);
   }
-  const s={yaw:0,pitch:0,zoom:1,open:false,drag:false,paused:false};
+  const s={centers:frames.map(()=>({x:0,y:0})),attract:null,yaw:0,pitch:0,zoom:1,open:false,drag:false,paused:false};
   let width,height,dpr,top,end,span,center,mid,frameSize,narrow,baseRadius,cloudW,cloudH;
   let t=0,last=0,progress=0,zoom=1,spin=0,entry=0;
   function resize(){
     const bounds=canvas.getBoundingClientRect();
+    s.lastView=null;
     width=bounds.width;height=bounds.height;
     narrow=width<=height;
     dpr=Math.min(window.devicePixelRatio||1,2);
@@ -87,26 +108,33 @@ export function createUniverse(frames) {
     span=Math.max(90,Math.min(end-top,width*1.31));
     top+=(end-top-span)*.5;
     mid=top+.48*span;
-    baseRadius=Math.min(.623*span,width*.485);
-    frameSize=clamp(span*(narrow?.115:.125),narrow?36:32,105);
+    baseRadius=Math.min(.53*span,width*.453);
+    frameSize=clamp(span*(narrow?.117:.116),narrow?36:32,105);
     if(narrow) frameSize=Math.min(frameSize,width*.134);
     if(height<510)frameSize=Math.min(45,span*.128);
     cloudW=width/2-Math.max(width*.058,frameSize*.83);
     cloudH=span*.538;
+    envelope.style.top=(mid-.34*span)+'px';
+    envelope.style.width=clamp(span*.155,53,102)+'px';
     const starSize=span*.107;
     crown.style.width=crown.style.height=starSize+'px';
     ground.style.width=span*.99+'px';ground.style.height=span*.17+'px';
     for(const frame of frames) frame.style.setProperty('--frame',frameSize+'px');
   }
-  function draw(dt) {
+  function draw(dt,transitionDt) {
     if(!s.paused) t+=dt;
     if(!s.paused && !s.drag && !motion.matches)spin+=dt;
     const reduced=motion.matches;
     const time=reduced?0:t;
     const goal=s.open?1:0;
     if(reduced) progress=goal;
-    else progress=clamp(progress+(goal?1:-1)*dt/(goal?1.38:1.55));
-    entry=reduced?1:clamp(entry+dt*.52);
+    else progress=clamp(progress+(goal?1:-1)*transitionDt/(goal?.94:1.08));
+    entry=reduced?1:clamp(entry+transitionDt*.68);
+    const scene=entry<1?'arriving':progress===0?'tree':progress===1?'stars':'moving';
+    if(canvas.dataset.scene!==scene){
+      canvas.dataset.scene=scene;
+      envelope.hidden=scene!=='stars';
+    }
     const spread=smooth(progress),incoming=1-smooth(entry);
     const pulse=Math.sin(progress*Math.PI);
     zoom=mix(zoom,s.zoom,reduced?1:1-Math.exp(-dt*12));
@@ -130,16 +158,37 @@ export function createUniverse(frames) {
     ground.style.transform='translate3d('+center+'px,'+base+'px,0) translate(-50%,-50%)';
     ground.style.opacity=.92-.5*spread;
     stem.style.top=base+'px';stem.style.width=L*.059+'px';stem.style.height=L*.136+'px';
-    stem.style.opacity=(.88-.18*spread)*smooth(entry);
+    stem.style.opacity=(.93-.93*spread)*smooth(entry);
     const cloudRotation=spread*(time*.033+s.yaw*.35);
     const phi=Math.sin(cloudRotation),chi=Math.cos(cloudRotation);
+    // Draw the far side first, then the front boughs and their reflected edge light.
+    if(spread<.91 && entry>.025){
+      const cover=smooth(clamp(entry*1.52))*(1-smooth(clamp(spread*1.16)));
+      for(let layer=0;layer<2;layer++){
+        for(const sprig of sprays){
+          const depth=sprig.z*cs-sprig.x*sn;
+          if((depth>0?1:0)!==layer)continue;
+          const side=sprig.x*cs+sprig.z*sn;
+          const nx=sprig.dir*cs+sprig.normal*sn;
+          const z=1/(1-depth*.24);
+          const fold=smooth(clamp(entry*1.6-.42*(1-sprig.y)-sprig.phase*.14));
+          const size=L*sprig.size*z*(.6+.4*fold)*(1-spread*.48);
+          const x=center+side*L*z*(.65+.35*fold+spread*.42);
+          const y=mid+(sprig.y-.48+depth*pitch)*L*z+spread*L*(sprig.phase-.5)*.24;
+          const dir=4+Math.round(clamp(nx*5,-4,4));
+          const shade=layer?sprig.shade:0;
+          dot(x,y,size,16+shade*9+dir,cover*fold*(layer?.97:.82));
+        }
+      }
+    }
+    const shimmer=(time*.174)%1.3;
     for(const p of particles) {
       const side=p.x*cs+p.z*sn, depth=p.z*cs-p.x*sn;
       const gather=entry<1?smooth(clamp((entry*1.42-p.delay-(1-p.y)*.21))):1;
       const diffuse=1-gather;
-      const shift=spread*(p.band?.032:1);
+      const shift=spread;
       const z=mix(depth,p.depth*.48,shift);
-      const perspective=1/(1-z*.39);
+      const perspective=1/(1-z*.26);
       const x0=side*L*perspective;
       const y0=(p.y-.48+depth*pitch)*L*perspective;
       const turn=pulse*p.spin*.85+cloudRotation;
@@ -151,24 +200,37 @@ export function createUniverse(frames) {
       let size=p.size*L*perspective*(1+shift*(.6+.51*p.depth));
       const lit=.7+.27*Math.sin(p.phase+time*(1.78+p.spin));
       const shiny=p.kind===3;
-      const ornament=p.kind>=5&&p.kind<=9;
+      const ornament=(p.kind>=5&&p.kind<=9)||p.kind>=43;
       let light=p.power*(.25+.75*gather);
       if(ornament) {
         size*=1-shift*.28;
-        light*=clamp(.78+z*3.4+shift*.64,.16,1);
+        light*=mix(clamp(.51+depth*7,.04,1),.78,spread);
+        if(p.kind===43)light*=.65+.45*lit;
       } else {
         if(p.kind!==4)size*=scale;
-        light*=clamp(.85+depth*1.95+spread*.22,.24,1);
+        light*=mix(clamp(.72+depth*4.8,.11,1),.92,spread);
         if(shiny){size*=(.5+lit*.86)*(1-.24*spread);light*=lit*lit;}
         else light*=lit;
-        if(p.band) light*=clamp(.75+depth*2.9,.18,1);
+        if(p.band){
+          light=mix(light,p.power*(.78+.22*lit)*clamp(.65+depth*12,.045,1)*gather,1-spread);
+          const flash=clamp(1-Math.abs(1-p.y-shimmer)*13);
+          light*=mix(clamp(.93+depth*8,.14,1)*(1+flash*.9),.77,spread);
+          size*=1+flash*.72;
+        }
         if(p.kind===4)light*=1-.56*spread;
       }
-      if(spread>.01)light*=mix(1,clamp((.65-Math.abs(y-mid)/span)*5,.06,1),spread);
+      if(spread>.01)light*=mix(1,clamp((.63-Math.abs(y-mid)/span)*5,.04,1)*(ornament?.84:.74),spread);
       if(x+size<0||x-size>width||y+size<0||y-size>height)continue;
       dot(x,y,size,p.kind,light);
     }
-    const starScale=zoom*(.85+.15*smooth(entry))*(1-.55*spread);
+    if(s.attract&&!reduced){
+      for(let k=0;k<32;k++){
+        const a=k*2.4+time*(1.9+k%4*.31);
+        const r=(.5+.5*Math.sin(time*2.4+k*3.14/31))*38+8;
+        dot(s.attract.x+Math.cos(a)*r,s.attract.y+Math.sin(a)*r*.77,k%6===0?13:5,k%6===0?3:2,1-r/58);
+      }
+    }
+    const starScale=zoom*(.85+.15*smooth(entry))*(1-.65*spread);
     crown.style.transform='translate3d('+center+'px,'+peak+'px,0) translate(-50%,-50%) scale('+starScale+')';
     crown.style.opacity=clamp(entry*2.4)*(1-.8*spread);
     renderer.paint(width,height,dpr);
@@ -182,24 +244,32 @@ export function createUniverse(frames) {
       const [x0,y0,z0]=anchors[i],f=frames[i];
       const z=z0*cs-x0*sn;
       const x1=x0*cs+z0*sn;
-      const size=(.84+.5*z)*zoom;
+      const size=(.914+.33*z)*zoom;
       const sway=Math.sin(time*.74+i*2.4);
-      const x=center+mix(x1*baseRadius/.61*zoom,(cloud[i][0]+.067*Math.sin(s.yaw*2+time*.24+i))*cloudW,spread)+sway*3;
+      const x=clamp(center+mix(x1*baseRadius/.61*(.41+.66*y0)*zoom,(cloud[i][0]+.067*Math.sin(s.yaw*2+time*.24+i))*cloudW,spread)+sway*3,frameSize*.62,width-frameSize*.62);
       const y=mid+mix((y0-.48+s.pitch*z)*L,cloud[i][1]*cloudH,spread)+Math.cos(time*.86+i)*4;
       const grow=mix(size,narrow?1.13:1.19,spread)*smooth(clamp(entry*2.2-.18-i*.05));
+      s.centers[i].x=x;s.centers[i].y=y;
       f.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%) rotate('+(sway*4+(i%2?-4:4)+pulse*14*z)+'deg) scale('+grow+')';
-      f.style.zIndex=String(Math.round(30+z*30));
-      f.style.opacity=clamp(.93+z*.55+spread*.27,.48,1);
-      f.firstElementChild.style.transform='rotateY('+(-x1*(45-33*spread))+'deg)';
+      const zIndex=String(Math.round(30+z*30));
+      if(f.style.zIndex!==zIndex)f.style.zIndex=zIndex;
+      f.style.opacity=clamp(.997+z*.22+spread*.27,.86,1).toFixed(2);
+      f.firstElementChild.style.transform='rotateY('+(-x1*(34-27*spread)).toFixed(1)+'deg)';
     }
   }
 
   function frame(now){
     const elapsed=now-last;
+    // A reduced-motion page only needs a new frame when the user changes it.
+    if(motion.matches && !s.drag && s.lastView===s.yaw+'|'+s.pitch+'|'+s.zoom+'|'+s.open){
+      requestAnimationFrame(frame);return;
+    }
     if(elapsed>=8.05 && !document.hidden && !s.paused){
-      const dt=last?Math.min(.08,elapsed/1000):.016;
+      // Keep transitions on wall time even when a device skips animation frames.
+      const dt=last?elapsed/1000:.016;
       last=now;
-      draw(dt);
+      draw(Math.min(.08,dt),Math.min(.4,dt));
+      if(motion.matches)s.lastView=s.yaw+'|'+s.pitch+'|'+s.zoom+'|'+s.open;else s.lastView=null;
     }
     requestAnimationFrame(frame);
   }

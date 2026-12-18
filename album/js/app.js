@@ -1,12 +1,15 @@
-import {createUniverse,clamp} from './universe.js?v=20261219-a4';
-import {makeAlbum} from './album.js?v=20261219-a5';
-import {sound} from './sound.js?v=20261219-a4';
+import {createHands} from './hands.js?v=20261219-lantern1';
+import {createUniverse,clamp} from './universe.js?v=20261219-lantern1';
+import {makeAlbum} from './album.js?v=20261219-lantern1';
+import {sound} from './sound.js?v=20261219-lantern1';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),button=$('scatter'),hands=$('hands');
 // Only reveal a fully decoded landscape, including on slow cellular connections.
-const backdrop=new Image();
-backdrop.src='./art/snowfield.webp';
-backdrop.decode().then(()=>document.querySelector('.landscape').classList.add('ready')).catch(()=>{});
+const backdrop=document.querySelector('.landscape img');
+backdrop.decode().then(()=>backdrop.parentElement.classList.add('ready')).catch(()=>{
+  if(backdrop.naturalWidth)backdrop.parentElement.classList.add('ready');
+  else backdrop.onload=()=>backdrop.parentElement.classList.add('ready');
+});
 let hide;
 function toast(text,duration=2800){
   clearTimeout(hide);$('toast').textContent=text;$('toast').hidden=false;
@@ -29,15 +32,31 @@ function clock(){
   document.querySelectorAll('#digits b').forEach((el,i)=>el.textContent=String(digits[i]).padStart(2,'0'));
 }
 clock();setInterval(clock,1000);
-const chime=sound($('music'),toast),album=makeAlbum(chime);
+const {chime,preload}=sound($('music'),toast),album=makeAlbum(chime);
+album.ready.then(()=>{
+  if(!document.hidden)preload();
+  else document.addEventListener('visibilitychange',preload,{once:true});
+});
 const state=createUniverse(album.frames);
+const letter=$('letter'),envelope=$('envelope');
+envelope.onclick=()=>{
+  if(!state.open||album.viewing||letter.open)return;
+  state.reading=true;state.paused=true;letter.showModal();chime(4);
+};
+letter.querySelector('.close').onclick=()=>letter.close();
+letter.addEventListener('click',event=>{if(event.target===letter)letter.close();});
+letter.addEventListener('close',()=>{
+  state.reading=false;state.paused=album.viewing;
+  if(state.open)envelope.focus({preventScroll:true});
+});
 const help=()=>{
   $('hint').textContent=hands.getAttribute('aria-pressed')==='true'?'张掌展开 · 捏合看照片 · 握拳聚拢':
     (state.open?'轻点照片翻看 · 双击空白处聚拢':'拖动旋转 · 轻点相框看照片');
 };
 function scatter(next=!state.open){
-  if(state.open===next||album.viewing)return;
+  if(state.open===next||album.viewing||state.reading)return;
   state.open=next;state.zoom=1;
+  if(!next)envelope.hidden=true;
   stage.classList.toggle('spread',next);
   button.setAttribute('aria-pressed',String(next));
   button.querySelector('span').textContent=next?'聚成圣诞树':'展开星河';
@@ -85,18 +104,13 @@ stage.addEventListener('wheel',e=>{
   e.preventDefault();state.zoom=clamp(state.zoom*Math.exp(-e.deltaY*.001),.67,1.65);
 },{passive:false});
 document.addEventListener('keydown',e=>{
-  if(album.viewing||e.target.closest('button,a')||e.repeat)return;
+  if(state.reading||album.viewing||e.target.closest('button,a')||e.repeat)return;
   if(e.code==='Space'){e.preventDefault();scatter();}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft')state.yaw+=e.key==='ArrowRight'?.24:-.24;
   if(e.key.toLowerCase()==='m')$('music').click();
   if(e.key.toLowerCase()==='h')hands.click();
 });
-new MutationObserver(()=>state.paused=album.viewing).observe($('viewer'),{attributes:true,attributeFilter:['open']});
-let controller;
-hands.onclick=async()=>{
-  try{
-    controller??=(await import('./hands.js?v=20261219-a4')).createHands({state,album,toast,scatter,help});
-    controller.toggle();
-  }catch{toast('手势暂时没能加载，轻点相框也能看照片。');}
-};
-$('camera').querySelector('button').onclick=()=>controller?.stop();
+new MutationObserver(()=>state.paused=state.reading||album.viewing).observe($('viewer'),{attributes:true,attributeFilter:['open']});
+const controller=createHands({state,album,toast,scatter,help});
+hands.onclick=()=>controller.toggle();
+$('camera').querySelector('button').onclick=controller.stop;
