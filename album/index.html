@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07132a">
+  <title>给孝颖的星光相册 · Merry Christmas</title>
+  <meta name="description" content="把冬天挂上圣诞树。张开手，让它变成一片星河，再捏起一张喜欢的照片。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='53' font-size='58' fill='%23ffd87e'%3E✦%3C/text%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="./art/snowfield.webp">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/great-vibes.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/letter.woff2">
+  <link rel="stylesheet" href="./styles.css?v=20261218-a1">
+</head>
+<body>
+  <main id="album" aria-label="星光相册">
+    <!--THEME_NAV--><style id="theme-navigation-css">
+.theme-switch{position:absolute;z-index:15;left:50%;top:max(30px,calc(env(safe-area-inset-top) + 18px));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #e2d5b02a;border-radius:40px;background:#08191c66;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:11px/1.3 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.08em;white-space:nowrap}
+.theme-switch a{color:#adbabb;text-decoration:none;padding:9px 16px;border-radius:28px;display:flex;gap:7px;align-items:center;min-height:32px;outline-offset:3px}.theme-switch a:before{content:"";display:inline-block;width:3px;height:3px;border:1px solid currentColor;border-radius:50%;opacity:.55}.theme-switch a[aria-current=page]{background:#e4d4ae19;color:#efdfb9}.theme-switch a[aria-current=page]:before{background:#e9cea2;border-color:#e9cea2;box-shadow:0 0 7px #e9cea288;opacity:1}.theme-switch a:hover{color:#fff0cb}.theme-switch a:focus-visible{outline:1px solid #eed4a4}
+@media(max-width:700px){.theme-switch{top:max(23px,calc(env(safe-area-inset-top) + 12px));font-size:10px}.theme-switch a{padding:8px 13px;min-height:30px}.postcard>.theme-switch{top:auto;bottom:max(16px,calc(env(safe-area-inset-bottom) + 12px))}.postcard .bottom-area{bottom:calc(69px + env(safe-area-inset-bottom,0px))}.postcard .sign-off{display:none}}
+@media(max-height:550px) and (min-width:701px){.theme-switch{top:14px;font-size:9px}.theme-switch a{padding:7px 12px;min-height:28px}}
+@media(max-width:780px) and (orientation:landscape){.theme-switch a{padding:6px 8px;gap:4px}.theme-switch{font-size:10px}}
+@media(max-width:360px){.theme-switch a{padding:8px 10px;gap:5px}}
+</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261218-a1" aria-current="page">星光相册</a></nav>
+    <div class="landscape" aria-hidden="true"></div>
+    <div id="stage" role="group" tabindex="0" aria-label="拖动旋转，轻点照片查看，双击空白处展开或收起星河">
+      <div id="ground" aria-hidden="true"><div></div></div>
+      <div id="stem" aria-hidden="true"></div>
+      <canvas id="tree" aria-hidden="true"></canvas>
+      <div id="crown" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><defs>
+          <linearGradient id="foil" x1="0" x2=".9" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".41" stop-color="#fffcd8"/><stop offset=".6" stop-color="#ffbf4c"/><stop offset="1" stop-color="#ffe4a0"/></linearGradient>
+        </defs>
+        <path d="M50 2 62 35 98 36 70 58 80 93 50 72 20 93 30 58 2 36 38 35Z" fill="url(#foil)" stroke="#fff5c0" stroke-width="1.7"/>
+        <path d="M50 2V50L62 35ZM98 36 50 50 70 58ZM80 93 50 50 50 72ZM20 93 50 50 30 58ZM2 36 50 50 38 35Z" fill="#dd8620" opacity=".69"/>
+        <path d="M50 2 50 50 20 93M2 36 50 50 98 36M50 50 80 93" stroke="#fffbd9" fill="none"/></svg>
+      </div>
+      <div id="frames"></div>
+    </div>
+    <header class="greeting">
+      <h1 lang="en">Merry Christmas</h1>
+      <p><i></i>给孝颖的星光相册<i></i></p>
+    </header>
+    <div id="countdown" role="timer" aria-label="圣诞节倒计时">
+      <div class="count-label"><span>✦</span> CHRISTMAS COUNTDOWN <span>✦</span></div>
+      <div id="digits"><span><b>00</b>天</span><em>:</em><span><b>00</b>时</span><em>:</em><span><b>00</b>分</span><em>:</em><span><b>00</b>秒</span></div>
+    </div>
+    <div class="tools">
+      <button id="music" type="button" aria-label="播放八音盒" aria-pressed="false" title="八音盒">
+        <svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.6" rx="3" ry="2.5"/><ellipse cx="17" cy="15.6" rx="3" ry="2.5"/></svg>
+      </button>
+      <button id="hands" type="button" aria-pressed="false" aria-label="开启摄像头手势" title="开启手势">
+        <svg viewBox="0 0 24 24"><path d="M7.8 12V4.9a1.45 1.45 0 0 1 2.9 0v5.5-7a1.45 1.45 0 0 1 2.9 0v7-5.8a1.45 1.45 0 0 1 2.9 0v6.8-4.3a1.45 1.45 0 0 1 2.9 0V14c0 4.9-2.8 7.5-7.2 7.5-3.7 0-5.1-1.8-6.9-5.2l-2.2-4.6c-.7-1.8 1.4-2.7 2.5-1.4l2.2 3.2Z"/></svg>
+        <span>手势</span>
+      </button>
+      <button id="edit" type="button" aria-label="更换照片" aria-haspopup="dialog" title="更换照片">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 18 5-4 2.5 2 4.7-5 4.6 5"/></svg><span>换照片</span>
+      </button>
+    </div>
+    <footer class="action">
+      <button id="scatter" type="button" aria-pressed="false">
+        <svg viewBox="0 0 32 32"><ellipse cx="16" cy="17" rx="14" ry="5" transform="rotate(-28 16 17)"/><path d="M14 3q0 10-7 11 7 1 7 10 1-9 8-10-7-1-8-11Z" fill="currentColor"/><path d="M25 1v7m-3.5-3.5h7M22 22v6m-3-3h6"/></svg>
+        <span>展开星河</span>
+      </button>
+      <p id="hint">拖动旋转 · 轻点相框看照片</p>
+    </footer>
+    <div id="cursor" hidden></div>
+    <div id="camera" hidden><video playsinline muted autoplay></video><span id="tracking"></span><button aria-label="关闭手势">×</button></div>
+    <p id="toast" role="status" hidden></p>
+    <dialog id="viewer" aria-label="查看照片">
+      <div class="photo-box">
+        <div class="large-frame"><img id="large" alt=""></div>
+        <button class="close" aria-label="收起照片">×</button>
+        <div class="photo-step"><button id="prev" aria-label="上一张">‹</button><span id="photo-number"></span><button id="next" aria-label="下一张">›</button></div>
+      </div>
+    </dialog>
+    <dialog id="editor" aria-labelledby="edit-title">
+      <button class="close" aria-label="关闭换照片">×</button>
+      <h2 id="edit-title">把照片挂到树上</h2>
+      <p>点一张替换，也可以一次选多张。</p>
+      <div id="grid"></div>
+      <div class="edit-actions">
+        <button id="reset">恢复示例</button><button id="pick">批量选图</button><button id="save">挂到树上</button>
+      </div>
+      <p id="edit-info" role="status">照片只保存在本机浏览器，分享网址仍显示示例照。</p>
+      <input type="file" accept="image/*" id="file" hidden>
+    </dialog>
+    <noscript>启用 JavaScript 后即可转动圣诞树、查看相册。</noscript>
+  </main>
+  <script type="module" src="./js/app.js?v=20261218-a1"></script>
+</body>
+</html>
