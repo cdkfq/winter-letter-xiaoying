@@ -9,14 +9,15 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='53' font-size='58' fill='%23ffd87e'%3E✦%3C/text%3E%3C/svg%3E">
   <link rel="preload" as="image" href="./art/snowfield.webp">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/great-vibes.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/letter.woff2">
-  <link rel="modulepreload" href="./js/app.js?v=20261218-a3">
-  <link rel="modulepreload" href="./js/album.js?v=20261218-a2">
-  <link rel="modulepreload" href="./js/universe.js?v=20261218-a2">
-  <link rel="modulepreload" href="./js/sprites.js?v=20261218-a2">
-  <link rel="modulepreload" href="./js/sound.js?v=20261218-a2">
-  <link rel="modulepreload" href="./js/previews.js?v=20261218-a2">
-  <link rel="stylesheet" href="./styles.css?v=20261218-a3">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/letter.woff2?v=20261219-a4">
+  <link rel="modulepreload" href="./js/app.js?v=20261219-a4">
+  <link rel="modulepreload" href="./js/album.js?v=20261219-a4">
+  <link rel="modulepreload" href="./js/universe.js?v=20261219-a4">
+  <link rel="modulepreload" href="./js/sprites.js?v=20261219-a4">
+  <link rel="modulepreload" href="../fireworks/js/audio.js?v=20261121-winter5">
+  <link rel="modulepreload" href="./js/sound.js?v=20261219-a4">
+  <link rel="modulepreload" href="./js/previews.js?v=20261219-a4">
+  <link rel="stylesheet" href="./styles.css?v=20261219-a4">
 </head>
 <body>
   <main id="album" aria-label="星光相册">
@@ -27,7 +28,7 @@
 @media(max-height:550px) and (min-width:701px){.theme-switch{top:14px;font-size:9px}.theme-switch a{padding:7px 12px;min-height:28px}}
 @media(max-width:780px) and (orientation:landscape){.theme-switch a{padding:6px 8px;gap:4px}.theme-switch{font-size:10px}}
 @media(max-width:360px){.theme-switch a{padding:8px 10px;gap:5px}}
-</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261218-a3" aria-current="page">星光相册</a></nav>
+</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261219-a4" aria-current="page">星光相册</a></nav>
     <div class="landscape" aria-hidden="true"></div>
     <div id="stage" role="group" tabindex="0" aria-label="拖动旋转，轻点照片查看，双击空白处展开或收起星河">
       <div id="ground" aria-hidden="true"><div></div></div>
@@ -52,15 +53,12 @@
       <div id="digits"><span><b>00</b>天</span><em>:</em><span><b>00</b>时</span><em>:</em><span><b>00</b>分</span><em>:</em><span><b>00</b>秒</span></div>
     </div>
     <div class="tools">
-      <button id="music" type="button" aria-label="播放八音盒" aria-pressed="false" title="八音盒">
+      <button id="music" type="button" aria-label="播放 April Encounter · 很美味" aria-pressed="false" title="April Encounter · 很美味">
         <svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.6" rx="3" ry="2.5"/><ellipse cx="17" cy="15.6" rx="3" ry="2.5"/></svg>
       </button>
       <button id="hands" type="button" aria-pressed="false" aria-label="开启摄像头手势" title="开启手势">
         <svg viewBox="0 0 24 24"><path d="M7.8 12V4.9a1.45 1.45 0 0 1 2.9 0v5.5-7a1.45 1.45 0 0 1 2.9 0v7-5.8a1.45 1.45 0 0 1 2.9 0v6.8-4.3a1.45 1.45 0 0 1 2.9 0V14c0 4.9-2.8 7.5-7.2 7.5-3.7 0-5.1-1.8-6.9-5.2l-2.2-4.6c-.7-1.8 1.4-2.7 2.5-1.4l2.2 3.2Z"/></svg>
         <span>手势</span>
-      </button>
-      <button id="edit" type="button" aria-label="更换照片" aria-haspopup="dialog" title="更换照片">
-        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 18 5-4 2.5 2 4.7-5 4.6 5"/></svg><span>换照片</span>
       </button>
     </div>
     <footer class="action">
@@ -80,19 +78,8 @@
         <div class="photo-step"><button id="prev" aria-label="上一张">‹</button><span id="photo-number"></span><button id="next" aria-label="下一张">›</button></div>
       </div>
     </dialog>
-    <dialog id="editor" aria-labelledby="edit-title">
-      <button class="close" aria-label="关闭换照片">×</button>
-      <h2 id="edit-title">把照片挂到树上</h2>
-      <p>点一张替换，也可以一次选多张。</p>
-      <div id="grid"></div>
-      <div class="edit-actions">
-        <button id="reset">恢复示例</button><button id="pick">批量选图</button><button id="save">挂到树上</button>
-      </div>
-      <p id="edit-info" role="status">照片只保存在本机浏览器，分享网址仍显示示例照。</p>
-      <input type="file" accept="image/*" id="file" hidden>
-    </dialog>
     <noscript>启用 JavaScript 后即可转动圣诞树、查看相册。</noscript>
   </main>
-  <script type="module" src="./js/app.js?v=20261218-a3"></script>
+  <script type="module" src="./js/app.js?v=20261219-a4"></script>
 </body>
 </html>

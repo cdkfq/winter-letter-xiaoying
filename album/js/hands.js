@@ -35,7 +35,7 @@ export function createHands({state,album,toast,scatter,help}) {
   function act(next,x,y,palmX){
     const now=performance.now();
     if(candidate!==next){candidate=next;since=now;}
-    if(album.editing||(!held&&album.viewing)){previousX=null;return;}
+    if(!held&&album.viewing){previousX=null;return;}
     if(now-since < (next==='lost'?380:next==='pinch'?66:120))return;
     if(gesture!==next){
       gesture=next;previousX=null;
@@ -68,7 +68,7 @@ export function createHands({state,album,toast,scatter,help}) {
       cursor.style.left=x+'px';cursor.style.top=y+'px';cursor.hidden=false;
       const next=classify(hand);
       const selection=closest(x,y);
-      if(!album.editing&&!album.viewing)album.frames[selection]?.classList.add('aim');
+      if(!album.viewing)album.frames[selection]?.classList.add('aim');
       act(next,x,y,1-hand[9].x);
     }catch{stop();toast('手势识别暂停，请重新开启。');}
   }

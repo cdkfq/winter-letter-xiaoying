@@ -1,82 +1,31 @@
-import {previews} from './previews.js?v=20261218-a2';
+import {photos} from './previews.js?v=20261219-a4';
 const $=id=>document.getElementById(id);
-const labels=['窗边的小猫','雪山小屋','玻璃雪球','雪地列车','一杯热可可','红围巾雪人','街角暖灯','雪中的知更鸟','带一棵树回家'];
-const samples=labels.map((_,i)=>'./art/winter-'+(i+1)+'.webp');
-const thumbnail=(src,i)=>src===samples[i]?previews[i]:src;
-const dbName='winter-letter-starlit-album';
-function store(photos){
-  return new Promise((resolve,reject)=>{
-    const open=indexedDB.open(dbName,1);
-    open.onupgradeneeded=()=>open.result.createObjectStore('images');
-    open.onerror=()=>reject(open.error);
-    open.onblocked=()=>reject(Error('busy'));
-    open.onsuccess=()=>{
-      const db=open.result;
-      const tx=db.transaction('images',photos?'readwrite':'readonly');
-      const s=tx.objectStore('images');
-      const op=photos?s.put(photos,'photos'):s.get('photos');
-      tx.oncomplete=()=>{db.close();resolve(op.result);};
-      tx.onabort=()=>{db.close();reject(tx.error);};
-    };
-  });
-}
-async function compress(file){
-  // Some phone pickers supply an empty MIME type for an otherwise decodable photo.
-  if((file.type&&!file.type.startsWith('image/'))||file.type.includes('svg')||/\.svgz?$/i.test(file.name))throw Error('image');
-  const url=URL.createObjectURL(file);
-  try {
-    const img=new Image();img.src=url;await img.decode();
-    const scale=Math.min(1,1440/Math.max(img.naturalWidth,img.naturalHeight));
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-    const c=canvas.getContext('2d');
-    c.fillStyle='#0a1528';c.fillRect(0,0,canvas.width,canvas.height);
-    c.drawImage(img,0,0,canvas.width,canvas.height);
-    return canvas.toDataURL('image/jpeg',.89);
-  }finally{URL.revokeObjectURL(url);}
-}
+const labels=['花环与春风','窗边的浅紫色','树下的侧影','黑色画家帽','林间小路','灯下的剪刀手','伸手摘一片秋天','车窗边的光','夜色里的小路'];
 
-export function makeAlbum(notify,chime) {
-  const viewer=$('viewer'),editor=$('editor'),box=viewer.querySelector('.photo-box');
-  const file=$('file'),info=$('edit-info'),note=info.textContent;
-  let photos=[...samples],draft,active=0,slot=0,gesture=false,closing=false,loading=false,edited=false;
-  const frames=labels.map((label,i)=>{
+export function makeAlbum(chime) {
+  const viewer=$('viewer'),box=viewer.querySelector('.photo-box'),large=$('large');
+  let active=0,gesture=false,closing=false;
+  const frames=photos.map(({preview,focus},i)=>{
     const b=document.createElement('button');b.type='button';b.className='memory';
     b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label','查看第'+(i+1)+'张照片');
-    const img=new Image();img.draggable=false;img.alt=label;img.src=previews[i];
+    const img=new Image();img.draggable=false;img.alt=labels[i];img.src=preview;
+    img.style.objectPosition=focus;
     b.append(img);$('frames').append(b);
     b.onclick=e=>{if(e.detail===0)show(i);};
     return b;
   });
-  const thumbs=labels.map((_,i)=>{
-    const b=document.createElement('button');
-    b.setAttribute('aria-label','替换第'+(i+1)+'张');const img=new Image();img.alt='';b.append(img);
-    b.onclick=()=>pick(i);$('grid').append(b);return img;
-  });
-  function refresh(){
-    frames.forEach((b,i)=>{
-      const img=b.firstChild;img.src=thumbnail(photos[i],i);
-      img.alt=photos[i]===samples[i]?labels[i]:'我的照片 '+(i+1);
-    });
-  }
-  store().then(saved=>{
-    if(saved?.length===9&&!edited&&!editor.open){
-      photos=saved.map((item,i)=>item?.startsWith('data:image/jpeg;base64,')?item:samples[i]);refresh();
-    }
-  }).catch(()=>{});
   function setPhoto(i){
     active=(i+photos.length)%photos.length;
-    const src=photos[active];
-    $('large').src=thumbnail(src,active);$('large').alt=frames[active].firstChild.alt;
-    if(src===samples[active]){
-      // Keep a complete photo in the frame, even on a slow or interrupted connection.
-      const full=new Image();full.src=src;
-      full.decode().then(()=>{
-        if(photos[active]===src&&viewer.open)$('large').src=src;
-      }).catch(()=>{ /* The small local copy remains visible. */ });
-    }
+    const photo=photos[active];
+    viewer.style.setProperty('--ratio',photo.width/photo.height);
+    large.src=photo.preview;large.alt=labels[active];
     $('photo-number').textContent='0'+(active+1)+' / 09';
+    // Keep an uncropped preview until the selected full-size image is decoded.
+    const full=new Image();
+    full.src='./art/winter-'+(active+1)+'.webp?v=20261219-a4';
+    full.decode().then(()=>{
+      if(photos[active]===photo&&viewer.open)large.src=full.src;
+    }).catch(()=>{ /* The embedded preview also works offline. */ });
   }
   function fly(back){
     if(!box.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
@@ -89,7 +38,7 @@ export function makeAlbum(notify,chime) {
     return box.animate(back?[to,from]:[from,to],{duration:back?330:490,easing:back?'cubic-bezier(.5,0,.8,.4)':'cubic-bezier(.15,.83,.23,1)'}).finished.catch(()=>{});
   }
   function show(i,hand=false){
-    if(editor.open||viewer.open||closing||i<0)return;
+    if(viewer.open||closing||i<0)return;
     gesture=hand;setPhoto(i);viewer.showModal();chime(i%5);fly(false);
   }
   async function close(onlyHand=false){
@@ -118,47 +67,5 @@ export function makeAlbum(notify,chime) {
     const d=e.changedTouches[0].clientX-startX;
     if(Math.abs(d)>48){e.preventDefault();setPhoto(active+(d<0?1:-1));}
   },{passive:false});
-  function paintEditor(){
-    thumbs.forEach((img,i)=>img.src=thumbnail(draft[i],i));
-  }
-  function pick(index){
-    if(loading)return;
-    slot=index;file.multiple=index<0;file.value='';file.click();
-  }
-  $('pick').onclick=()=>pick(-1);
-  $('edit').onclick=()=>{
-    draft=[...photos];paintEditor();info.textContent=note;editor.showModal();
-  };
-  editor.querySelector('.close').onclick=()=>editor.close();
-  editor.onclick=e=>{
-    const r=editor.getBoundingClientRect();
-    if(!loading&&e.target===editor&&(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom))editor.close();
-  };
-  $('reset').onclick=()=>{draft=[...samples];paintEditor();info.textContent='已选回示例照，点「挂到树上」保存。';};
-  function busy(value){
-    loading=value;
-    for(const b of editor.querySelectorAll('button'))b.disabled=value;
-  }
-  file.onchange=async()=>{
-    const items=[...file.files].slice(0,9);
-    if(!items.length)return;
-    const batch=[...draft];
-    busy(true);info.textContent='正在读取照片…';
-    try{
-      for(let i=0;i<items.length;i++)batch[slot<0?i:slot]=await compress(items[i]);
-      draft=batch;paintEditor();
-      info.textContent=file.files.length>9?'一次最多挂九张，已选前九张。':note;
-    }catch{info.textContent='这张图片没能打开，请换一张照片试试。';}
-    finally{busy(false);}
-  };
-  editor.oncancel=e=>{if(loading)e.preventDefault();};
-  $('save').onclick=async()=>{
-    edited=true;photos=[...draft];refresh();busy(true);
-    try{
-      await store(photos.map((p,i)=>p===samples[i]?null:p));
-      notify('照片挂好啦');
-    }catch{notify('照片已挂好，当前浏览器只能在本次打开时保留。');}
-    finally{busy(false);editor.close();}
-  };
-  return {frames,show,close,get viewing(){return viewer.open;},get editing(){return editor.open;}};
+  return {frames,show,close,get viewing(){return viewer.open;}};
 }

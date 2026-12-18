@@ -1,26 +1,56 @@
-// A small music box. Schedule in audio time so the snow animation cannot interrupt a note.
-const melody=[
-  [67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,2],[69,1],
-  [74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,2],[67,1],
-  [76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],
-  [69,1],[74,1],[71,1],[72,2],[67,1],[72,1],[72,1],[72,1],[71,2],
-  [71,1],[72,1],[71,1],[69,1],[67,2],[74,1],[76,1],[74,1],[72,1],
-  [79,1],[67,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,2]
-];
-const chordRoots=[48,53,50,55,52,53,55,48,48,55,53,55,48,53,55,48];
+// Share the verified download, resume and playback code with the winter show.
+// The URL is resolved against the album page, so the two songs cache separately.
+import {WinterAudio} from '../../fireworks/js/audio.js?v=20261121-winter5';
+
+const track={
+  title:'April Encounter',artist:'很美味',durationSeconds:208.764,
+  volume:.50,fadeInSeconds:4,downloadTimeoutMs:18000,totalTimeoutMs:180000,
+  blockSize:262144,parallel:2,retries:3,
+  sources:[{src:'./audio/april-encounter.mp3',mime:'audio/mpeg',bytes:3341229,
+    sha256:'88665a8113733bb582b0d0dbb6662e32682ab158ea73c18811120444b247ec99'}]
+};
+
 export function sound(button,toast) {
-  let ctx,gain,timer,playing=false,next=0,index=0,beat=0;
-  function unlock(){
-    if(!ctx){
-      const Audio=window.AudioContext||window.webkitAudioContext;
-      if(!Audio)return false;
-      ctx=new Audio();gain=ctx.createGain();gain.gain.value=.001;gain.connect(ctx.destination);
-    }
-    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
-    return true;
+  const song=new WinterAudio(track);
+  const title=track.title+' · '+track.artist;
+  let resumeOnShow=false;
+  function paint(){
+    const failed=['error','offline'].includes(song.status);
+    const active=song.wantsMusic&&!failed;
+    const pending=active&&!song.source;
+    const progress=Math.floor(song.loader.receivedBytes/song.loader.totalBytes*100);
+    button.setAttribute('aria-pressed',String(active));
+    button.setAttribute('aria-busy',String(pending));
+    button.dataset.state=song.status;
+    button.title=pending?title+' · '+progress+'%':title;
+    button.setAttribute('aria-label',(pending?'取消播放 ':active?'暂停 ':'播放 ')+button.title);
   }
-  function bell(midi,at,loud,decay,out){
-    if(!ctx||ctx.state==='closed')return;
+  song.addEventListener('statechange',paint);
+  song.addEventListener('progress',paint);
+  setTimeout(()=>{if(!document.hidden)song.preload().catch(()=>{});},700);
+  button.onclick=()=>{
+    if(!window.AudioContext&&!window.webkitAudioContext){toast('当前浏览器暂时无法播放音乐');return;}
+    song.toggle();paint();
+    if(song.wantsMusic&&!song.downloadData)toast('正在准备音乐…',1800);
+  };
+  song.addEventListener('statechange',()=>{
+    if(song.wantsMusic&&song.status==='offline')toast('网络恢复后会继续播放');
+    if(song.wantsMusic&&song.status==='error'&&song.recoveryRound>=3)toast('音乐加载未完成，轻点音符重试');
+  });
+  function sleep(){
+    if(song.wantsMusic){resumeOnShow=true;song.pause();}
+    if(song.context?.state==='running')song.context.suspend().catch(()=>{});
+  }
+  function wake(){
+    if(document.hidden||!resumeOnShow)return;
+    resumeOnShow=false;song.play();paint();
+  }
+  window.addEventListener('pagehide',sleep);
+  window.addEventListener('pageshow',wake);
+  document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake());
+
+  // Interaction sounds share the unlocked context, independent of the music gain.
+  function bell(ctx,midi,at,loud,decay){
     const hz=440*2**((midi-69)/12);
     for(const [ratio,amount] of [[1,1],[2.003,.24],[3.992,.07]]){
       const osc=ctx.createOscillator(),v=ctx.createGain();
@@ -28,43 +58,12 @@ export function sound(button,toast) {
       v.gain.setValueAtTime(.00001,at);
       v.gain.exponentialRampToValueAtTime(loud*amount,at+.012);
       v.gain.exponentialRampToValueAtTime(.00001,at+decay/Math.sqrt(ratio));
-      osc.connect(v);v.connect(out);osc.start(at);osc.stop(at+decay+.04);
+      osc.connect(v);v.connect(ctx.destination);osc.start(at);osc.stop(at+decay+.04);
     }
   }
-  function schedule(){
-    if(!playing)return;
-    if(next<ctx.currentTime-.1)next=ctx.currentTime+.03;
-    while(next<ctx.currentTime+1.1){
-      const [note,length]=melody[index];
-      bell(note,next,.126,2.5,gain);
-      if((beat+2)%3===0){
-        const root=chordRoots[Math.floor((beat-1)/3)%16];
-        bell(root,next,.075,3.1,gain);bell(root+7,next+.6,.037,2,gain);
-        bell(root+12,next+1.2,.027,1.85,gain);
-      }
-      next+=.60*length;beat+=length;
-      index=(index+1)%melody.length;
-      if(!index){beat=0;next+=1.8;}
-    }
-  }
-  button.onclick=()=>{
-    if(!unlock()){toast('当前浏览器暂时无法播放八音盒');return;}
-    playing=!playing;
-    const now=ctx.currentTime;
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setTargetAtTime(playing?.57:0,now,playing?.63:.08);
-    button.setAttribute('aria-pressed',String(playing));
-    button.setAttribute('aria-label',playing?'暂停八音盒':'播放八音盒');
-    clearInterval(timer);
-    if(playing){next=Math.max(now+.03,next);schedule();timer=setInterval(schedule,280);}
-  };
-  function sleep(){if(ctx?.state==='running')ctx.suspend().catch(()=>{});}
-  window.addEventListener('pagehide',sleep);
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)sleep();else if(playing)unlock();
-  });
-  return i=>{
-    if(!unlock())return;
-    [0,7,12].forEach((n,j)=>bell(69+[0,2,3,5,7][i%5]+n,ctx.currentTime+j*.1,.027/(1+j*.6),1.55,ctx.destination));
+  return async i=>{
+    try{await song.unlock();}catch{return;}
+    const ctx=song.context;
+    [0,7,12].forEach((n,j)=>bell(ctx,69+[0,2,3,5,7][i%5]+n,ctx.currentTime+j*.1,.027/(1+j*.6),1.55));
   };
 }

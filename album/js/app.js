@@ -1,6 +1,6 @@
-import {createUniverse,clamp} from './universe.js?v=20261218-a2';
-import {makeAlbum} from './album.js?v=20261218-a2';
-import {sound} from './sound.js?v=20261218-a2';
+import {createUniverse,clamp} from './universe.js?v=20261219-a4';
+import {makeAlbum} from './album.js?v=20261219-a4';
+import {sound} from './sound.js?v=20261219-a4';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),button=$('scatter'),hands=$('hands');
 // Only reveal a fully decoded landscape, including on slow cellular connections.
@@ -29,14 +29,14 @@ function clock(){
   document.querySelectorAll('#digits b').forEach((el,i)=>el.textContent=String(digits[i]).padStart(2,'0'));
 }
 clock();setInterval(clock,1000);
-const chime=sound($('music'),toast),album=makeAlbum(toast,chime);
+const chime=sound($('music'),toast),album=makeAlbum(chime);
 const state=createUniverse(album.frames);
 const help=()=>{
   $('hint').textContent=hands.getAttribute('aria-pressed')==='true'?'张掌展开 · 捏合看照片 · 握拳聚拢':
     (state.open?'轻点照片翻看 · 双击空白处聚拢':'拖动旋转 · 轻点相框看照片');
 };
 function scatter(next=!state.open){
-  if(state.open===next||album.editing||album.viewing)return;
+  if(state.open===next||album.viewing)return;
   state.open=next;state.zoom=1;
   stage.classList.toggle('spread',next);
   button.setAttribute('aria-pressed',String(next));
@@ -85,19 +85,17 @@ stage.addEventListener('wheel',e=>{
   e.preventDefault();state.zoom=clamp(state.zoom*Math.exp(-e.deltaY*.001),.67,1.65);
 },{passive:false});
 document.addEventListener('keydown',e=>{
-  if(album.viewing||album.editing||e.target.closest('button,a')||e.repeat)return;
+  if(album.viewing||e.target.closest('button,a')||e.repeat)return;
   if(e.code==='Space'){e.preventDefault();scatter();}
   if(e.key==='ArrowRight'||e.key==='ArrowLeft')state.yaw+=e.key==='ArrowRight'?.24:-.24;
   if(e.key.toLowerCase()==='m')$('music').click();
   if(e.key.toLowerCase()==='h')hands.click();
 });
-for(const dialog of document.querySelectorAll('dialog')){
-  new MutationObserver(()=>state.paused=album.editing||album.viewing).observe(dialog,{attributes:true,attributeFilter:['open']});
-}
+new MutationObserver(()=>state.paused=album.viewing).observe($('viewer'),{attributes:true,attributeFilter:['open']});
 let controller;
 hands.onclick=async()=>{
   try{
-    controller??=(await import('./hands.js?v=20261218-a2')).createHands({state,album,toast,scatter,help});
+    controller??=(await import('./hands.js?v=20261219-a4')).createHands({state,album,toast,scatter,help});
     controller.toggle();
   }catch{toast('手势暂时没能加载，轻点相框也能看照片。');}
 };

@@ -1,5 +1,5 @@
 @font-face{font-family:Script;src:url(./fonts/great-vibes.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Letter;src:url(./fonts/letter.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Letter;src:url(./fonts/letter.woff2?v=20261219-a4) format("woff2");font-display:swap}
 :root{color-scheme:dark;--gold:#f7d797;--cream:#fff2d9;--blue:#08162e;--top:env(safe-area-inset-top,0px);--btm:env(safe-area-inset-bottom,0px);--side:clamp(26px,3.5vw,76px);font:16px Letter,KaiTi,"Songti SC",serif;color:var(--cream);background:var(--blue)}
 *{box-sizing:border-box}
 html,body,#album{width:100%;height:100%;margin:0;overflow:hidden}
@@ -8,7 +8,7 @@ button{appearance:none;cursor:pointer;border:0;background:none;color:inherit;pad
 button:focus-visible{outline:2px solid var(--cream);outline-offset:5px}
 button:disabled{opacity:.45;cursor:wait}
 [hidden]{display:none!important}
-p,h1,h2{margin:0;font-weight:400}
+p,h1{margin:0;font-weight:400}
 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 .landscape,#stage,canvas,#frames{position:absolute;inset:0;width:100%;height:100%}
 .landscape{background:radial-gradient(ellipse 44% 9% at 50% 86%,#a88057aa,transparent),linear-gradient(180deg,#030c22,#0c2859 68%,#0a1834 82%,#435480 86%,#0b152d)}
@@ -48,12 +48,13 @@ h1{font:400 clamp(42px,4.4vw,88px)/1.12 Script,"Brush Script MT",cursive;backgro
 #digits b{font:italic 27px/1 Georgia,"Times New Roman",serif;display:inline-block;min-width:1.17em;color:#ffe2a5;margin-right:4px;font-variant-numeric:tabular-nums}
 #digits em{opacity:.6;font:16px Georgia,serif}
 .tools{top:calc(var(--top) + clamp(28px,5vh,62px));right:max(var(--side),env(safe-area-inset-right));display:flex;gap:11px;align-items:center}
-.tools button,#scatter,.edit-actions button{border:1px solid #f5d79950;background:#0c1a3280;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;border-radius:36px;color:#fae9c9;transition:background .3s,border-color .3s,box-shadow .3s}
+.tools button,#scatter{border:1px solid #f5d79950;background:#0c1a3280;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;border-radius:36px;color:#fae9c9;transition:background .3s,border-color .3s,box-shadow .3s}
 .tools button{height:42px;min-width:42px;padding:0 15px;gap:8px;font-size:14px}
 .tools #music{padding:0}
 .tools svg{width:19px;height:19px}
-.tools button:is(:hover,[aria-pressed=true]),.edit-actions button:hover{background:#78552ebd;border-color:#f8d68bb8}
+.tools button:is(:hover,[aria-pressed=true]){background:#78552ebd;border-color:#f8d68bb8}
 .tools button[aria-pressed=true]{box-shadow:0 0 18px #ffda7b26}
+#music[aria-busy=true]{border-style:dashed}
 #music[aria-pressed=true] svg{animation:swing 1.2s ease-in-out infinite alternate}
 @keyframes swing{to{transform:rotate(-16deg) scale(1.07)}}
 .action{bottom:calc(var(--btm) + clamp(18px,3.5vh,50px));left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;white-space:nowrap;text-shadow:0 1px 6px #11182a}
@@ -73,26 +74,13 @@ h1{font:400 clamp(42px,4.4vw,88px)/1.12 Script,"Brush Script MT",cursive;backgro
 #toast{position:absolute;bottom:calc(22% + var(--btm));left:50%;width:max-content;text-align:center;max-width:88%;transform:translateX(-50%);background:#0b1329ed;font-size:15px;line-height:1.6;padding:10px 19px;border-radius:15px;z-index:22;pointer-events:none}
 dialog{color:var(--cream);background:transparent;border:none;padding:0;overflow:visible}
 dialog::backdrop{background:#020819a1;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-#viewer{width:min(74vw,61dvh,560px)}
+#viewer{--space:min(76dvh,calc(100dvh - 132px - var(--top) - var(--btm)));width:min(86vw,calc(var(--space)*var(--ratio)),780px)}
 .photo-box{position:relative}
-.large-frame{padding:clamp(4px,1.1vw,10px);box-shadow:0 0 0 1px #976428,0 0 44px #ffa33a44,0 20px 60px #03071799;aspect-ratio:1}
-#large{display:block;width:100%;height:100%;object-fit:contain;background:#0b1222;pointer-events:none;user-select:none}
+.large-frame{padding:clamp(4px,1.1vw,10px);box-shadow:0 0 0 1px #976428,0 0 44px #ffa33a44,0 20px 60px #03071799}
+#large{display:block;width:100%;height:auto;aspect-ratio:var(--ratio);object-fit:contain;background:#0b1222;pointer-events:none;user-select:none}
 #viewer .close{top:-43px;right:-12px}
 .photo-step{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;white-space:nowrap;font:16px Georgia;color:#f7d89a;letter-spacing:.08em}
 .photo-step button{font:32px/1 Georgia;width:44px;height:44px}
-#editor{width:min(420px,90vw);padding:28px 28px 21px;background:linear-gradient(155deg,#1a2b49f7,#0a1329);border:1px solid #d7b57b77;border-radius:18px;max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 80px #02081a91}
-#editor h2{font-size:24px;color:var(--gold)}
-#editor .close{top:10px;right:10px}
-#editor p{font-size:14px;line-height:1.5;color:#c1cbe0;margin-top:7px}
-#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
-#grid button{border:1px solid #eec17b9c;border-radius:4px;overflow:hidden;position:relative}
-#grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-#grid button:after{position:absolute;content:"+";bottom:0;right:0;width:24px;height:24px;background:#08142dbb;border-radius:7px 0 0;color:var(--cream);font:20px Arial}
-.edit-actions{display:flex;gap:6px;align-items:center;justify-content:space-between}
-.edit-actions button{padding:0 13px;min-height:42px;font-size:14px}
-.edit-actions #reset{border:none;background:none;padding-left:0;color:#c9cddd}
-.edit-actions #save{color:#192338;background:linear-gradient(120deg,#ffebba,#deb578)}
-#editor #edit-info{font-size:12px;margin-top:15px}
 #album .theme-switch{top:auto;left:max(var(--side),env(safe-area-inset-left));transform:none;bottom:calc(var(--btm) + 4.2vh);background:#0e1a3377}
 @media(max-aspect-ratio:1/1){
   .landscape:before{background-size:100% 100%,100% 100%,auto 100%}
@@ -115,10 +103,8 @@ dialog::backdrop{background:#020819a1;backdrop-filter:blur(7px);-webkit-backdrop
   #camera{right:8px;bottom:calc(var(--btm) + 150px);font-size:10px}
   #camera video{width:100px;height:70px}
   #camera span{max-width:100px;font-size:10px;padding:5px 2px}
-  #editor{padding:23px 17px 17px}
-  .edit-actions button{padding:0 10px}
 }
-@media(max-width:370px){.tools{gap:4px}.tools button{min-width:34px;width:34px;height:34px}.edit-actions button{font-size:13px;padding:0 7px}}
+@media(max-width:370px){.tools{gap:4px}.tools button{min-width:34px;width:34px;height:34px}}
 @media(max-height:735px) and (max-aspect-ratio:1/1){
   .greeting{top:calc(var(--top) + 14px)}.tools{top:calc(var(--top) + 18px)}#countdown{top:calc(var(--top) + 79px)}
   .count-label{display:none}.action{bottom:calc(var(--btm) + 57px)}#album .theme-switch{bottom:calc(var(--btm) + 7px)}
@@ -134,7 +120,7 @@ dialog::backdrop{background:#020819a1;backdrop-filter:blur(7px);-webkit-backdrop
   .action{bottom:calc(var(--btm) + 10px)}#hint{display:none}#scatter{min-height:37px;font-size:14px;padding:0 17px}#scatter:before,#scatter:after{display:none}
   #album .theme-switch{bottom:calc(var(--btm) + 10px)}#album .theme-switch a{padding:5px 7px;font-size:10px;gap:3px}
   #camera video{width:88px;height:60px}#camera{bottom:calc(var(--btm) + 10px)}
-  #viewer{width:min(55dvh,70vw)}.photo-step{top:100%}
+  .photo-step{top:100%}
 }
 @media(max-height:550px) and (min-aspect-ratio:1/1) and (max-width:720px){
   #album .theme-switch{left:max(8px,env(safe-area-inset-left))}

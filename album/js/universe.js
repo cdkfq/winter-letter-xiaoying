@@ -1,4 +1,4 @@
-import {makeRenderer} from './sprites.js?v=20261218-a2';
+import {makeRenderer} from './sprites.js?v=20261219-a4';
 
 export const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const mix=(a,b,p)=>a+(b-a)*p;
