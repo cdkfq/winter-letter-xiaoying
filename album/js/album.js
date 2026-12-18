@@ -1,6 +1,8 @@
+import {previews} from './previews.js?v=20261218-a2';
 const $=id=>document.getElementById(id);
 const labels=['窗边的小猫','雪山小屋','玻璃雪球','雪地列车','一杯热可可','红围巾雪人','街角暖灯','雪中的知更鸟','带一棵树回家'];
 const samples=labels.map((_,i)=>'./art/winter-'+(i+1)+'.webp');
+const thumbnail=(src,i)=>src===samples[i]?previews[i]:src;
 const dbName='winter-letter-starlit-album';
 function store(photos){
   return new Promise((resolve,reject)=>{
@@ -42,7 +44,7 @@ export function makeAlbum(notify,chime) {
   const frames=labels.map((label,i)=>{
     const b=document.createElement('button');b.type='button';b.className='memory';
     b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label','查看第'+(i+1)+'张照片');
-    const img=new Image();img.draggable=false;img.alt=label;img.src=samples[i];
+    const img=new Image();img.draggable=false;img.alt=label;img.src=previews[i];
     b.append(img);$('frames').append(b);
     b.onclick=e=>{if(e.detail===0)show(i);};
     return b;
@@ -54,7 +56,7 @@ export function makeAlbum(notify,chime) {
   });
   function refresh(){
     frames.forEach((b,i)=>{
-      const img=b.firstChild;img.src=photos[i];
+      const img=b.firstChild;img.src=thumbnail(photos[i],i);
       img.alt=photos[i]===samples[i]?labels[i]:'我的照片 '+(i+1);
     });
   }
@@ -65,7 +67,15 @@ export function makeAlbum(notify,chime) {
   }).catch(()=>{});
   function setPhoto(i){
     active=(i+photos.length)%photos.length;
-    $('large').src=photos[active];$('large').alt=frames[active].firstChild.alt;
+    const src=photos[active];
+    $('large').src=thumbnail(src,active);$('large').alt=frames[active].firstChild.alt;
+    if(src===samples[active]){
+      // Keep a complete photo in the frame, even on a slow or interrupted connection.
+      const full=new Image();full.src=src;
+      full.decode().then(()=>{
+        if(photos[active]===src&&viewer.open)$('large').src=src;
+      }).catch(()=>{ /* The small local copy remains visible. */ });
+    }
     $('photo-number').textContent='0'+(active+1)+' / 09';
   }
   function fly(back){
@@ -109,7 +119,7 @@ export function makeAlbum(notify,chime) {
     if(Math.abs(d)>48){e.preventDefault();setPhoto(active+(d<0?1:-1));}
   },{passive:false});
   function paintEditor(){
-    thumbs.forEach((img,i)=>img.src=draft[i]);
+    thumbs.forEach((img,i)=>img.src=thumbnail(draft[i],i));
   }
   function pick(index){
     if(loading)return;

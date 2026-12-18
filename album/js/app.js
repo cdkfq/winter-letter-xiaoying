@@ -1,6 +1,6 @@
-import {createUniverse,clamp} from './universe.js?v=20261218-a1';
-import {makeAlbum} from './album.js?v=20261218-a1';
-import {sound} from './sound.js?v=20261218-a1';
+import {createUniverse,clamp} from './universe.js?v=20261218-a2';
+import {makeAlbum} from './album.js?v=20261218-a2';
+import {sound} from './sound.js?v=20261218-a2';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),button=$('scatter'),hands=$('hands');
 let hide;
@@ -93,7 +93,7 @@ for(const dialog of document.querySelectorAll('dialog')){
 let controller;
 hands.onclick=async()=>{
   try{
-    controller??=(await import('./hands.js?v=20261218-a1')).createHands({state,album,toast,scatter,help});
+    controller??=(await import('./hands.js?v=20261218-a2')).createHands({state,album,toast,scatter,help});
     controller.toggle();
   }catch{toast('手势暂时没能加载，轻点相框也能看照片。');}
 };

@@ -10,7 +10,13 @@
   <link rel="preload" as="image" href="./art/snowfield.webp">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/great-vibes.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/letter.woff2">
-  <link rel="stylesheet" href="./styles.css?v=20261218-a1">
+  <link rel="modulepreload" href="./js/app.js?v=20261218-a2">
+  <link rel="modulepreload" href="./js/album.js?v=20261218-a2">
+  <link rel="modulepreload" href="./js/universe.js?v=20261218-a2">
+  <link rel="modulepreload" href="./js/sprites.js?v=20261218-a2">
+  <link rel="modulepreload" href="./js/sound.js?v=20261218-a2">
+  <link rel="modulepreload" href="./js/previews.js?v=20261218-a2">
+  <link rel="stylesheet" href="./styles.css?v=20261218-a2">
 </head>
 <body>
   <main id="album" aria-label="星光相册">
@@ -21,7 +27,7 @@
 @media(max-height:550px) and (min-width:701px){.theme-switch{top:14px;font-size:9px}.theme-switch a{padding:7px 12px;min-height:28px}}
 @media(max-width:780px) and (orientation:landscape){.theme-switch a{padding:6px 8px;gap:4px}.theme-switch{font-size:10px}}
 @media(max-width:360px){.theme-switch a{padding:8px 10px;gap:5px}}
-</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261218-a1" aria-current="page">星光相册</a></nav>
+</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261218-a2" aria-current="page">星光相册</a></nav>
     <div class="landscape" aria-hidden="true"></div>
     <div id="stage" role="group" tabindex="0" aria-label="拖动旋转，轻点照片查看，双击空白处展开或收起星河">
       <div id="ground" aria-hidden="true"><div></div></div>
@@ -87,6 +93,6 @@
     </dialog>
     <noscript>启用 JavaScript 后即可转动圣诞树、查看相册。</noscript>
   </main>
-  <script type="module" src="./js/app.js?v=20261218-a1"></script>
+  <script type="module" src="./js/app.js?v=20261218-a2"></script>
 </body>
 </html>
