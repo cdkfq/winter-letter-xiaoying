@@ -4,7 +4,7 @@ const labels=['花环与春风','窗边的浅紫色','树下的侧影','黑色�
 
 export function makeAlbum(chime) {
   const viewer=$('viewer'),box=viewer.querySelector('.photo-box'),large=$('large');
-  let active=0,gesture=false,closing=false;
+  let active=0,gesture=false,closing=false,pending=null;
   const frames=photos.map(({preview,focus},i)=>{
     const b=document.createElement('button');b.type='button';b.className='memory';
     b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label','查看第'+(i+1)+'张照片');
@@ -21,11 +21,15 @@ export function makeAlbum(chime) {
     large.src=photo.preview;large.alt=labels[active];
     $('photo-number').textContent='0'+(active+1)+' / 09';
     // Keep an uncropped preview until the selected full-size image is decoded.
-    const full=new Image();
+    // Offscreen Image requests otherwise queue behind the music on slow links.
+    pending?.removeAttribute('src');
+    const full=pending=new Image();
+    full.fetchPriority='high';
     full.src='./art/winter-'+(active+1)+'.webp?v=20261219-a4';
     full.decode().then(()=>{
-      if(photos[active]===photo&&viewer.open)large.src=full.src;
-    }).catch(()=>{ /* The embedded preview also works offline. */ });
+      if(pending===full&&viewer.open)large.src=full.src;
+    }).catch(()=>{ /* The embedded preview also works offline. */ })
+      .finally(()=>{if(pending===full)pending=null;});
   }
   function fly(back){
     if(!box.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
@@ -43,6 +47,7 @@ export function makeAlbum(chime) {
   }
   async function close(onlyHand=false){
     if(!viewer.open||closing||(onlyHand&&!gesture))return;
+    pending?.removeAttribute('src');pending=null;
     closing=true;await fly(true);viewer.close();closing=false;gesture=false;
   }
   viewer.oncancel=e=>{e.preventDefault();close();};

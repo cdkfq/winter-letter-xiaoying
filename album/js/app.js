@@ -1,5 +1,5 @@
 import {createUniverse,clamp} from './universe.js?v=20261219-a4';
-import {makeAlbum} from './album.js?v=20261219-a4';
+import {makeAlbum} from './album.js?v=20261219-a5';
 import {sound} from './sound.js?v=20261219-a4';
 const $=id=>document.getElementById(id);
 const stage=$('stage'),button=$('scatter'),hands=$('hands');
