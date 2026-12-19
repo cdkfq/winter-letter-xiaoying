@@ -1,4 +1,5 @@
 import {makeRenderer} from './sprites.js?v=20261219-lantern1';
+import {makeDedication} from './dedication.js?v=20261219-keepsake2';
 
 export const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
 const mix=(a,b,p)=>a+(b-a)*p;
@@ -16,6 +17,7 @@ export function createUniverse(frames) {
   const canvas=document.querySelector('#tree'),envelope=document.querySelector('#envelope');
   const crown=document.querySelector('#crown'),ground=document.querySelector('#ground'),stem=document.querySelector('#stem');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const dedication=makeDedication();
   let renderer=makeRenderer(canvas,19000);
   let seed=212257;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -90,8 +92,9 @@ export function createUniverse(frames) {
   for(let i=0;i<460;i++){
     snow.push([rand(),rand(),rand(),rand(),rand()*tau]);
   }
-  const s={centers:frames.map(()=>({x:0,y:0})),attract:null,yaw:0,pitch:0,zoom:1,open:false,drag:false,paused:false};
-  let width,height,dpr,top,end,span,center,mid,frameSize,narrow,baseRadius,cloudW,cloudH;
+  const s={centers:frames.map(()=>({x:0,y:0})),attract:null,yaw:0,pitch:0,zoom:1,open:false,drag:false,reading:false};
+  let width,height,dpr,top,end,span,center,mid,frameSize,narrow,baseRadius,cloudW,cloudH,cloudMid;
+  let orbitWidth,orbitHeight,lowerLeft;
   let t=0,last=0,progress=0,zoom=1,spin=0,entry=0;
   function resize(){
     const bounds=canvas.getBoundingClientRect();
@@ -114,16 +117,33 @@ export function createUniverse(frames) {
     if(height<510)frameSize=Math.min(45,span*.128);
     cloudW=width/2-Math.max(width*.058,frameSize*.83);
     cloudH=span*.538;
-    envelope.style.top=(mid-.34*span)+'px';
-    envelope.style.width=clamp(span*.155,53,102)+'px';
+    const nav=document.getElementById('theme-switch').getBoundingClientRect();
+    const labelSize=narrow?clamp(Math.min(width*.052,height*.027),15,27):
+      clamp(Math.min(width*.022,height*.036),14,33);
+    const labelTop=narrow?action.top-labelSize*1.95-6:nav.top-labelSize*2-9;
+    dedication.place(labelSize,labelTop);
+
+    // Keep the lower photographs clear of the inscription, even in a short viewport.
+    const cloudTop=mid-.76*cloudH;
+    const floor=labelTop-frameSize*.72-10;
+    if(narrow)cloudH=Math.min(cloudH,(floor-cloudTop)/1.56);
+    cloudMid=cloudTop+.76*cloudH;
+    // Landscape puts only the lower-left portrait above the dedication.
+    lowerLeft=Math.min(cloud[6][1]*cloudH, floor-cloudMid-9);
+    const note=clamp(span*.079,29,53);
+    envelope.style.setProperty('--note',note+'px');
+    // Orbit through the strip between the top portraits and the middle row.
+    // The projected orbit flattens on smaller screens to protect nearby targets.
+    orbitWidth=Math.min(.57*cloudW,.59*span);
+    orbitHeight=clamp(.29*cloudH-Math.max(44,frameSize)*.59-note*.41-5,3,.13*cloudH);
     const starSize=span*.107;
     crown.style.width=crown.style.height=starSize+'px';
     ground.style.width=span*.99+'px';ground.style.height=span*.17+'px';
     for(const frame of frames) frame.style.setProperty('--frame',frameSize+'px');
   }
   function draw(dt,transitionDt) {
-    if(!s.paused) t+=dt;
-    if(!s.paused && !s.drag && !motion.matches)spin+=dt;
+    t+=dt;
+    if(!s.drag && !motion.matches)spin+=dt;
     const reduced=motion.matches;
     const time=reduced?0:t;
     const goal=s.open?1:0;
@@ -134,6 +154,7 @@ export function createUniverse(frames) {
     if(canvas.dataset.scene!==scene){
       canvas.dataset.scene=scene;
       envelope.hidden=scene!=='stars';
+      dedication.show(scene==='stars',time);
     }
     const spread=smooth(progress),incoming=1-smooth(entry);
     const pulse=Math.sin(progress*Math.PI);
@@ -235,6 +256,15 @@ export function createUniverse(frames) {
     crown.style.opacity=clamp(entry*2.4)*(1-.8*spread);
     renderer.paint(width,height,dpr);
     layoutFrames(time,spread,pulse,wobble,L);
+    if(scene==='stars'){
+      const orbit=time*.112+s.yaw*.45-.96;
+      const front=Math.sin(orbit);
+      const x=center+orbitWidth*Math.cos(orbit);
+      const y=cloudMid-.445*cloudH+orbitHeight*front;
+      envelope.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%)';
+      envelope.firstElementChild.style.transform='rotate('+(Math.cos(orbit)*17-6)+'deg) scale('+(.94+.10*front)+')';
+      dedication.draw(time,reduced);
+    }
   }
 
   function layoutFrames(time,spread,pulse,wobble,L){
@@ -247,7 +277,8 @@ export function createUniverse(frames) {
       const size=(.914+.33*z)*zoom;
       const sway=Math.sin(time*.74+i*2.4);
       const x=clamp(center+mix(x1*baseRadius/.61*(.41+.66*y0)*zoom,(cloud[i][0]+.067*Math.sin(s.yaw*2+time*.24+i))*cloudW,spread)+sway*3,frameSize*.62,width-frameSize*.62);
-      const y=mid+mix((y0-.48+s.pitch*z)*L,cloud[i][1]*cloudH,spread)+Math.cos(time*.86+i)*4;
+      const driftY=i===6?lowerLeft:cloud[i][1]*cloudH;
+      const y=mid+mix((y0-.48+s.pitch*z)*L,cloudMid-mid+driftY,spread)+Math.cos(time*.86+i)*4;
       const grow=mix(size,narrow?1.13:1.19,spread)*smooth(clamp(entry*2.2-.18-i*.05));
       s.centers[i].x=x;s.centers[i].y=y;
       f.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%) rotate('+(sway*4+(i%2?-4:4)+pulse*14*z)+'deg) scale('+grow+')';
@@ -264,7 +295,7 @@ export function createUniverse(frames) {
     if(motion.matches && !s.drag && s.lastView===s.yaw+'|'+s.pitch+'|'+s.zoom+'|'+s.open){
       requestAnimationFrame(frame);return;
     }
-    if(elapsed>=8.05 && !document.hidden && !s.paused){
+    if(elapsed>=8.05 && !document.hidden && !s.reading){
       // Keep transitions on wall time even when a device skips animation frames.
       const dt=last?elapsed/1000:.016;
       last=now;

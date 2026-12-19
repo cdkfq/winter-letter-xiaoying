@@ -1,5 +1,5 @@
-import {createHands} from './hands.js?v=20261219-lantern1';
-import {createUniverse,clamp} from './universe.js?v=20261219-lantern1';
+import {createHands} from './hands.js?v=20261219-keepsake2';
+import {createUniverse,clamp} from './universe.js?v=20261219-keepsake2';
 import {makeAlbum} from './album.js?v=20261219-lantern1';
 import {sound} from './sound.js?v=20261219-lantern1';
 const $=id=>document.getElementById(id);
@@ -41,12 +41,12 @@ const state=createUniverse(album.frames);
 const letter=$('letter'),envelope=$('envelope');
 envelope.onclick=()=>{
   if(!state.open||album.viewing||letter.open)return;
-  state.reading=true;state.paused=true;letter.showModal();chime(4);
+  state.reading=true;letter.showModal();chime(4);
 };
 letter.querySelector('.close').onclick=()=>letter.close();
 letter.addEventListener('click',event=>{if(event.target===letter)letter.close();});
 letter.addEventListener('close',()=>{
-  state.reading=false;state.paused=album.viewing;
+  state.reading=false;
   if(state.open)envelope.focus({preventScroll:true});
 });
 const help=()=>{
@@ -56,7 +56,6 @@ const help=()=>{
 function scatter(next=!state.open){
   if(state.open===next||album.viewing||state.reading)return;
   state.open=next;state.zoom=1;
-  if(!next)envelope.hidden=true;
   stage.classList.toggle('spread',next);
   button.setAttribute('aria-pressed',String(next));
   button.querySelector('span').textContent=next?'聚成圣诞树':'展开星河';
@@ -110,7 +109,7 @@ document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='m')$('music').click();
   if(e.key.toLowerCase()==='h')hands.click();
 });
-new MutationObserver(()=>state.paused=state.reading||album.viewing).observe($('viewer'),{attributes:true,attributeFilter:['open']});
+
 const controller=createHands({state,album,toast,scatter,help});
 hands.onclick=()=>controller.toggle();
 $('camera').querySelector('button').onclick=controller.stop;

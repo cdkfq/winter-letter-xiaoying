@@ -11,18 +11,19 @@
   <link rel="preload" as="image" href="./art/courtyard-wide.webp" media="(aspect-ratio > 1/1)">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/great-vibes.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="./fonts/letter.woff2?v=20261219-lantern1">
-  <link rel="modulepreload" href="./js/app.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/app.js?v=20261219-keepsake2">
   <link rel="modulepreload" href="./js/album.js?v=20261219-lantern1">
-  <link rel="modulepreload" href="./js/universe.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/dedication.js?v=20261219-keepsake2">
+  <link rel="modulepreload" href="./js/universe.js?v=20261219-keepsake2">
   <link rel="modulepreload" href="./js/sprites.js?v=20261219-lantern1">
   <link rel="modulepreload" href="./js/player.js?v=20261219-lantern1">
   <link rel="modulepreload" href="./js/sound.js?v=20261219-lantern1">
   <link rel="modulepreload" href="./js/previews.js?v=20261219-lantern1">
   <link rel="modulepreload" href="../fireworks/js/music-loader.js?v=20261121-winter5">
-  <link rel="modulepreload" href="./js/hands.js?v=20261219-lantern1">
+  <link rel="modulepreload" href="./js/hands.js?v=20261219-keepsake2">
   <link rel="modulepreload" href="./js/vision.js?v=20261219-lantern1">
   <link rel="modulepreload" href="./js/vision-files.js?v=20261219-lantern1">
-  <link rel="stylesheet" href="./styles.css?v=20261219-lantern1">
+  <link rel="stylesheet" href="./styles.css?v=20261219-keepsake2">
   <link rel="preload" as="image" href="./art/winter-1.jpg?v=20261219-lantern1" fetchpriority="high">
   <link rel="preload" as="image" href="./art/winter-5.jpg?v=20261219-lantern1" fetchpriority="high">
   <link rel="preload" as="image" href="./art/winter-2.jpg?v=20261219-lantern1" fetchpriority="high">
@@ -42,7 +43,7 @@
 @media(max-height:550px) and (min-width:701px){.theme-switch{top:14px;font-size:9px}.theme-switch a{padding:7px 12px;min-height:28px}}
 @media(max-width:780px) and (orientation:landscape){.theme-switch a{padding:6px 8px;gap:4px}.theme-switch{font-size:10px}}
 @media(max-width:360px){.theme-switch a{padding:8px 10px;gap:5px}}
-</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261219-lantern1" aria-current="page">星光相册</a></nav>
+</style><nav class="theme-switch" id="theme-switch" aria-label="切换冬日主题"><a href="../?v=20261218-17-themes">圣诞树</a><a href="../fireworks/?v=20261218-winter5">雪夜烟花</a><a href="./?v=20261219-keepsake2" aria-current="page">星光相册</a></nav>
     <picture class="landscape" aria-hidden="true">
       <source media="(max-aspect-ratio: 1/1)" srcset="./art/courtyard-tall.webp">
       <img src="./art/courtyard-wide.webp" alt="" decoding="async">
@@ -61,44 +62,67 @@
       </div>
       <div id="frames"></div>
     </div>
+    <p id="dedication" hidden><span>送给小羊的专属圣诞树</span><canvas aria-hidden="true"></canvas></p>
     <button id="envelope" hidden type="button" aria-haspopup="dialog" aria-label="打开给小羊的信">
-      <svg viewBox="0 0 96 76" aria-hidden="true">
+      <svg viewBox="0 0 100 87" aria-hidden="true">
         <defs>
-          <linearGradient id="fold" x2=".28" y2="1"><stop stop-color="#fff5d5"/><stop offset="1" stop-color="#daa868"/></linearGradient>
-          <linearGradient id="face" x1=".7" x2=".1" y2=".95"><stop stop-color="#fff6d8"/><stop offset="1" stop-color="#e7bb80"/></linearGradient>
-          <radialGradient id="wax" cx=".28" cy=".2" r=".83"><stop stop-color="#f26f52"/><stop offset=".6" stop-color="#bb2830"/><stop offset="1" stop-color="#740e1d"/></radialGradient>
+          <linearGradient id="lining" x2=".8" y2="1"><stop stop-color="#f8a397"/><stop offset="1" stop-color="#ab3545"/></linearGradient>
+          <linearGradient id="vellum" x2=".16" y2="1"><stop stop-color="#fffae5"/><stop offset=".63" stop-color="#f9dda9"/><stop offset="1" stop-color="#d89c67"/></linearGradient>
+          <linearGradient id="pocket" x1=".2" y1=".1" x2=".63" y2="1"><stop stop-color="#fff5d5"/><stop offset=".62" stop-color="#ffdcaa"/><stop offset="1" stop-color="#f5bc8b"/></linearGradient>
+          <linearGradient id="heart-wax" x1=".2" x2=".7" y2="1"><stop stop-color="#ff8175"/><stop offset=".41" stop-color="#d63246"/><stop offset="1" stop-color="#971635"/></linearGradient>
         </defs>
-        <g stroke="#c39053" stroke-width="1">
-          <rect x="7" y="12" width="82" height="54" rx="4" fill="url(#fold)" stroke="#fff1bc"/>
-          <path d="M8 64 41 36Q48 31 55 36L88 64Q88 67 83 67H12Q8 67 8 64Z" fill="url(#face)"/>
-          <path d="M8 14Q8 12 12 12H84Q88 12 88 14L53 42Q48 46 43 42Z" fill="url(#face)"/>
-          <path d="M13 14 46 40Q48 42 50 40L83 14" stroke="#fff4d5"/>
-          <circle cx="48" cy="41" r="10.6" fill="#6a301f66" stroke="none"/>
-          <path d="M39 36Q40 30 48 30T58 37Q61 45 53 49T39 46Q36 43 39 36Z" fill="url(#wax)" stroke="#fb9461"/>
-          <circle cx="48" cy="40" r="7.5" stroke="#f8a365" stroke-width=".8"/>
-          <path d="M48 34V46M43 37 53 43M43 43 53 37" stroke="#ffdf91" stroke-width="1.25"/>
+        <g stroke-width="1.5" stroke="#b87748">
+          <path d="M5 32 44 5Q49 1 54 4L95 32V78H5Z" fill="url(#lining)" stroke="#ffe2b6"/>
+          <g transform="rotate(-8 49 37)">
+            <rect x="16" y="12" width="68" height="55" rx="1.6" fill="url(#vellum)" stroke="#fef3da"/>
+            <path d="M23 23H44M23 30H52M23 37H46" stroke="#bd796b" opacity=".8"/>
+            <path d="M61 25C55 13 45 26 63 36 83 21 68 13 61 25Z" fill="#b4283e" stroke="none"/>
+          </g>
+          <path d="M5 32 50 58 95 32V77Q95 81 91 81H9Q5 81 5 77Z" fill="url(#vellum)"/>
+          <path d="M6 78 43 50Q50 44 57 50L94 78Q94 81 89 81H10Q6 81 6 78Z" fill="url(#pocket)"/>
+          <path d="M10 76 43 52Q50 47 57 52L90 76" stroke="#fff9dd"/>
+          <path d="M50 52C43 39 28 51 49 65 73 50 55 39 50 52Z" fill="url(#heart-wax)" stroke="#aa3b36"/>
+          <path d="M41 52Q42 47 46 50" stroke="#ffd4ac"/>
         </g>
-        <path d="M79 0 81 6 87 8 81 10 79 16 77 10 71 8 77 6ZM6 50 7 54 11 55 7 56 6 60 5 56 1 55 5 54Z" stroke="none" fill="#fff6c4"/>
       </svg>
     </button>
     <dialog id="letter" aria-label="给小羊的信">
       <article class="paper">
         <button type="button" class="close" aria-label="收起信纸">×</button>
-        <svg class="sprig" viewBox="0 0 120 73" aria-hidden="true">
-          <defs><g id="needles">
-            <path d="M1 0Q24 -2 65 0" stroke="#9c7d43" stroke-width="1.4"/>
-            <path d="M4 0 23 -11M10 0 30 -9M17 0 39 -10M22 0 46 -7M32 0 52 -7M40 0 59 -5M49 0 65 -4M5 0 26 10M13 0 34 11M20 0 42 9M24 0 47 7M32 0 53 8M38 0 59 6M45 0 65 4" stroke="#47654a" stroke-width="2.1"/>
-            <path d="M6 0 30 -5M14 0 42 -5M25 0 47 -3M31 0 55 -4M42 0 67 -1M7 0 31 6M19 0 43 4M26 0 53 4M36 0 65 3" stroke="#829064" stroke-width="1.35"/>
-          </g></defs>
-          <use href="#needles" transform="translate(9 51) rotate(-35) scale(1.13)"/>
-          <use href="#needles" transform="translate(31 40) rotate(-12) scale(1.21)"/>
-          <use href="#needles" transform="translate(17 45) rotate(13) scale(.92)"/>
-          <g stroke="none" fill="#9c3031"><circle cx="33" cy="40" r="5"/><circle cx="26" cy="46" r="4.7"/><circle cx="36" cy="48" r="4.5"/></g>
-          <path d="M31 38h1M24 44h1M34 46h1" stroke="#ffcc87"/>
+        <svg class="love-ink" viewBox="0 0 178 63" aria-hidden="true">
+          <g stroke="#b63845" stroke-width="2.4">
+            <path class="pencil" pathLength="1" d="M3 52Q22 45 42 46C52 46 63 50 74 40 95 18 105 4 91 4 82 4 72 16 69 25 58 -3 39 12 51 28 60 41 78 47 91 50 113 54 135 41 165 44"/>
+            <path d="M110 22C107 11 98 18 112 31 130 19 119 11 110 22Z" fill="#c73b46" stroke-width="1.5"/>
+            <path d="M47 6 42 1M38 15 31 13M104 9 107 3" stroke-width="1.9"/>
+          </g>
         </svg>
         <p class="writing"><span>希望小羊会有无数个</span><span>幸福的瞬间，</span><span>如果可以的话，</span><span>我希望我可以在你身边</span></p>
-        <p class="signed">-小啰</p>
-        <span class="paper-star" aria-hidden="true">✦</span>
+        <p class="signed">-小啰<svg viewBox="0 0 110 30" aria-hidden="true"><path class="pencil" pathLength="1" d="M4 23Q45 10 92 19C70 18 45 24 31 27M94 9C83 -5 75 13 97 22 119 3 98 -3 94 9Z" stroke="#b03b47" stroke-width="2.1"/></svg></p>
+        <svg class="lamb" viewBox="0 0 170 110" aria-hidden="true">
+          <g stroke="#6b433d" stroke-width="2.45">
+            <path d="M25 92Q68 101 125 90M11 96 32 97M103 99 133 94" stroke="#ad635b" stroke-width="1.6" opacity=".6"/>
+            <g fill="#e1ae88">
+              <path d="M43 69 44 87Q48 90 52 87L53 72M76 72 77 88Q82 91 85 87L86 69"/>
+              <path d="M26 51Q11 39 15 53 18 61 26 60"/>
+            </g>
+            <path d="M30 46C27 34 39 32 45 34 48 26 59 25 65 32 73 24 83 30 85 35 100 30 104 42 100 50 107 56 105 65 98 68 97 81 83 81 79 78 71 87 60 81 58 79 49 85 39 81 38 76 25 79 20 68 24 62 15 53 23 46 30 46Z" fill="#fffdf3"/>
+            <path d="M71 39Q68 56 91 68L83 75C63 64 58 44 63 38Z" fill="#bc3c45"/>
+            <path d="M72 62Q58 67 43 57L38 64Q49 77 73 69Z" fill="#ca414a"/>
+            <path d="M46 60 42 67M54 63 51 71M68 43 63 45M71 52 66 55" stroke="#ffdbaa" stroke-width="3"/>
+            <g transform="rotate(-13 92 43)">
+              <path d="M73 40Q64 62 58 47 57 39 77 33M103 36Q122 28 120 37 120 44 106 45" fill="#e9b594"/>
+              <path d="M76 31C98 17 111 27 109 40Q119 61 96 63 78 64 73 46Z" fill="#ffebce"/>
+              <path d="M76 40C64 38 66 25 75 25 75 18 83 17 87 19 95 11 109 20 106 27 117 29 111 42 103 38 97 44 93 41 90 38 86 43 81 42 76 40Z" fill="#fffdf4"/>
+              <path d="M82 47Q86 51 89 46M100 45Q104 49 106 44M93 51 96 52 98 50M96 52Q94 57 91 55M96 52Q98 57 100 54" stroke-width="1.9"/>
+              <path d="M81 53 85 52M105 51 108 50" stroke="#e6988b" stroke-width="3.6"/>
+            </g>
+            <g stroke="#b73344" stroke-width="2">
+              <path class="pencil" pathLength="1" d="M123 29C108 9 115 4 120 10L124 17C137 2 141 17 123 29Z"/>
+              <path d="M141 41C131 20 142 26 143 33 154 23 156 36 141 41Z" fill="#d34956"/>
+              <path d="M145 16 151 12M148 21 156 21M39 18V9M35 14H43M125 70V62M121 66H129" stroke-width="1.6"/>
+            </g>
+          </g>
+        </svg>
       </article>
     </dialog>
     <header class="greeting">
@@ -137,6 +161,6 @@
     </dialog>
     <noscript>启用 JavaScript 后即可转动圣诞树、查看相册。</noscript>
   </main>
-  <script type="module" src="./js/app.js?v=20261219-lantern1"></script>
+  <script type="module" src="./js/app.js?v=20261219-keepsake2"></script>
 </body>
 </html>

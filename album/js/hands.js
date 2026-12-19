@@ -71,6 +71,8 @@ export function createHands({state,album,toast,scatter,help}) {
         point:'移动指尖 · 捏合取下',lost:'请把整只手放进画面'})[next];
     }
     if(held&&next==='pinch')album.follow(x/innerWidth,y/innerHeight);
+    // In the nebula the hand is a pointer. Only an intentional drag turns it.
+    if(state.open){previousX=null;return;}
     if((gesture==='open'||gesture==='point')&&next===gesture&&!album.viewing){
       if(previousX!==null)state.yaw+=Math.max(-.13,Math.min(.13,(palmX-previousX)*(gesture==='point'?1.25:3.1)));
       previousX=palmX;
@@ -78,7 +80,7 @@ export function createHands({state,album,toast,scatter,help}) {
   }
   function handle(hand){
     if(!hand){
-      act('lost');cursor.hidden=true;tip=null;highlight(-1);state.attract=null;return;
+      previousX=null;act('lost');cursor.hidden=true;tip=null;highlight(-1);state.attract=null;return;
     }
     const next=classify(hand);
     const fx=1-hand[8].x,fy=hand[8].y;
